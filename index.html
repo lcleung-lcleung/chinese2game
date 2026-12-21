@@ -3,1698 +3,1022 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>比喻句魔法屋｜小四中文教師教學平台</title>
+  <title>小四中文成語趣味大挑戰（多元升級版）</title>
+  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- 載入 Google Fonts 繁體中文字體 -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <!-- 載入 Font Awesome 圖示 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    /* 自訂字體與兒童友善視覺樣式 */
-    :root {
-      --sky: #38bdf8;
-      --sun: #facc15;
-      --coral: #fb7185;
-      --mint: #34d399;
-      --lavender: #a78bfa;
-      --ink: #1e293b;
-    }
-
     body {
-      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
-      color: var(--ink);
-      background-color: #f0f9ff;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 32%),
-        radial-gradient(circle at 88% 14%, rgba(250, 204, 21, 0.18) 0%, transparent 30%),
-        radial-gradient(circle at 82% 85%, rgba(52, 211, 153, 0.16) 0%, transparent 34%),
-        radial-gradient(circle at 18% 82%, rgba(167, 139, 250, 0.14) 0%, transparent 32%);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* 卡片立體觸感與過渡 */
-    .play-card {
-      border-radius: 1.5rem;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .option-btn {
-      border-radius: 1.25rem;
-      border-width: 3px;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.16s ease;
-      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.08);
-    }
-
-    .option-btn:hover:not(:disabled) {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.12);
-    }
-
-    .option-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.1);
-    }
-
-    /* 拖放互動樣式（支援滑鼠、觸控與電子白板） */
-    .drag-chip {
-      touch-action: none;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #fffdf7;
+      background-image: radial-gradient(#d1fae5 2px, transparent 2px), radial-gradient(#fef3c7 2px, #fffdf7 2px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
       user-select: none;
-      -webkit-user-select: none;
-      cursor: grab;
-      border-radius: 1.15rem;
-      border-width: 3px;
-      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.09);
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
     }
-
-    .drag-chip:hover:not(.is-locked):not(.is-placed) {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.13);
+    /* 按鈕立體泡泡陰影效果 */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
     }
-
-    .drag-chip:active:not(.is-locked) {
-      cursor: grabbing;
+    .btn-game:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
     }
-
-    .drag-chip.is-dragging {
-      opacity: 0.45;
-      transform: scale(0.96);
+    /* 彈跳動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
-
-    .drag-chip.is-placed {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .drag-chip.is-selected-fallback {
-      border-color: #6366f1 !important;
-      background-color: #eef2ff !important;
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
-    }
-
-    .drag-chip.is-hinted {
-      border-color: #f59e0b !important;
-      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.45);
-      animation: popBounce 0.45s ease-out;
-    }
-
-    .drop-zone {
-      touch-action: none;
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .drop-zone.is-drag-over {
-      transform: scale(1.03);
-      border-color: #0284c7 !important;
-      background-color: #e0f2fe !important;
-      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.35);
-    }
-
-    .drop-zone.is-locked {
-      border-style: solid !important;
-      border-color: #10b981 !important;
-      background-color: #ecfdf5 !important;
-    }
-
-    .drop-zone.is-wrong {
-      border-style: solid !important;
-      border-color: #f43f5e !important;
-      background-color: #fff1f2 !important;
-      animation: gentleShake 0.4s ease-in-out;
-    }
-
-    /* 浮動拖曳替身（Pointer/Touch 拖放用） */
-    .drag-ghost {
-      position: fixed;
-      z-index: 120;
-      pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
-      box-shadow: 0 18px 32px rgba(15, 23, 42, 0.22);
-      opacity: 0.96;
-      border-radius: 1.15rem;
-      border-width: 3px;
-    }
-
-    /* 慶祝與晃動動畫 */
-    @keyframes popBounce {
-      0% { transform: scale(0.92); }
-      55% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes gentleShake {
+    .pop-in { animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    /* 答錯震動動畫 */
+    @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
     }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    .shake { animation: shake 0.38s ease-in-out; }
+    /* 彩紙飄落動畫 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
-
-    .animate-pop {
-      animation: popBounce 0.38s ease-out forwards;
-    }
-
-    .animate-shake {
-      animation: gentleShake 0.4s ease-in-out;
-    }
-
-    .animate-float {
-      animation: floatSlow 3.2s ease-in-out infinite;
-    }
-
-    /* 投影模式強化 */
-    .projector-mode .projector-xl {
-      font-size: clamp(1.5rem, 3.2vw, 2.5rem);
-      line-height: 1.35;
-    }
-
-    /* 彩帶粒子 */
     .confetti-piece {
       position: fixed;
-      top: -16px;
-      width: 12px;
-      height: 18px;
-      border-radius: 4px;
+      top: -10px;
+      z-index: 50;
       pointer-events: none;
-      z-index: 90;
       animation: confettiFall linear forwards;
     }
-
-    @keyframes confettiFall {
-      0% {
-        transform: translateY(-10px) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(105vh) rotate(540deg);
-        opacity: 0;
-      }
+    /* 配對卡片選取與消除動畫 */
+    .match-card {
+      transition: transform 0.18s ease, opacity 0.35s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
-
-    /* 隱藏捲軸但保留橫向切換可用性 */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .match-card.matched {
+      opacity: 0.35;
+      transform: scale(0.92);
+      pointer-events: none;
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-yellow-200 selection:text-slate-900">
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 text-gray-800">
 
-  <!-- 頂部教師導覽列 -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- 網站標題 -->
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-400 to-purple-500 text-white flex items-center justify-center text-2xl shadow-md animate-float" aria-hidden="true">
-            ✨
+  <!-- 彩紙容器 -->
+  <div id="confetti-container"></div>
+
+  <!-- 遊戲主容器 -->
+  <div id="game-app" class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border-4 border-emerald-800 overflow-hidden">
+    
+    <!-- 頂部標題與狀態列 -->
+    <header class="bg-emerald-900 text-amber-50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="returnToMenu()">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center font-black text-2xl shadow-inner">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-wide leading-tight">小四成語大挑戰</h1>
+          <p class="text-xs text-emerald-200 font-medium">多元升級版 · 5大模式 · 共12個成語</p>
+        </div>
+      </div>
+
+      <!-- 計分、計時與音效開關 -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button id="timer-toggle" onclick="toggleTimerMode()" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-emerald-800 border-emerald-600 text-emerald-100 hover:bg-emerald-700" title="開啟或關閉倒數計時">
+          <i class="fa-solid fa-clock"></i>
+          <span id="timer-toggle-text">計時：關</span>
+        </button>
+
+        <div id="timer-badge" class="hidden bg-rose-600 text-white px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-black text-sm shadow-inner">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span id="timer-text">20</span>s
+        </div>
+
+        <div id="score-badge" class="hidden bg-emerald-800 border border-emerald-600 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-bold text-sm">
+          <i class="fa-solid fa-star text-amber-400"></i>
+          <span id="score-text">0</span> 分
+        </div>
+
+        <button id="sound-toggle" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-800 hover:bg-emerald-700 text-amber-300 flex items-center justify-center transition" title="開關音效">
+          <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 畫面一：開始主選單 -->
+    <main id="start-screen" class="p-5 sm:p-8 text-center pop-in">
+      <div class="text-5xl sm:text-6xl mb-3">🎯🧩📚✨</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-emerald-900 mb-2">選擇你喜歡的挑戰模式！</h2>
+      <p class="text-gray-600 text-sm sm:text-base mb-6 max-w-xl mx-auto">
+        全部收錄 12 個小學四年級核心成語，點擊右上角可開啟「計時模式」增加刺激感喔！
+      </p>
+
+      <!-- 5大遊戲模式卡片網格 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
+        <button onclick="startGame('meaning')" class="btn-game bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 rounded-2xl p-4 text-left flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-400 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
           </div>
           <div>
-            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-800">
-              比喻句魔法屋<span class="text-sky-600">｜小四中文教師教學平台</span>
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium">
-              免打字全點選自學遊戲・範例靈感：水母有的像一把小傘、企鵝像一個個演員
-            </p>
+            <h3 class="text-lg font-black text-amber-900">看解釋猜成語</h3>
+            <p class="text-xs text-amber-800 mt-0.5">讀意思選成語，附首字提示！</p>
           </div>
-        </div>
+        </button>
 
-        <!-- 分頁切換 -->
-        <nav class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200" aria-label="主要分頁">
-          <button
-            id="tab-game"
-            type="button"
-            onclick="switchTab('game')"
-            class="px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 bg-sky-500 text-white shadow"
-          >
-            <span>🎮</span>
-            <span>學生自學遊戲</span>
-          </button>
-          <button
-            id="tab-guide"
-            type="button"
-            onclick="switchTab('guide')"
-            class="px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 text-slate-600 hover:bg-white"
-          >
-            <span>👩‍🏫</span>
-            <span>教師備課與教學指引</span>
-          </button>
-        </nav>
+        <button onclick="startGame('fill')" class="btn-game bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-400 rounded-2xl p-4 text-left flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-emerald-900">選詞填空</h3>
+            <p class="text-xs text-emerald-800 mt-0.5">閱讀生活句子，填入正確成語！</p>
+          </div>
+        </button>
+
+        <button onclick="startGame('match')" class="btn-game bg-sky-100 hover:bg-sky-200 border-2 border-sky-400 rounded-2xl p-4 text-left flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-sky-500 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-puzzle-piece"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-sky-900">成語配對消消樂</h3>
+            <p class="text-xs text-sky-800 mt-0.5">點選配對 6 組卡，挑戰最少步數！</p>
+          </div>
+        </button>
+
+        <button onclick="startGame('scramble')" class="btn-game bg-purple-100 hover:bg-purple-200 border-2 border-purple-400 rounded-2xl p-4 text-left flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-purple-500 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-cubes"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-purple-900">成語重組拼拼樂</h3>
+            <p class="text-xs text-purple-800 mt-0.5">打亂 4 個字，按順序拼回成語！</p>
+          </div>
+        </button>
+
+        <button onclick="startGame('tf')" class="btn-game bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 rounded-2xl p-4 text-left flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-rose-500 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-rose-900">是非糾錯小能手</h3>
+            <p class="text-xs text-rose-800 mt-0.5">判斷成語用得對⭕還是錯❌！</p>
+          </div>
+        </button>
+
+        <button onclick="startGame('mixed')" class="btn-game bg-emerald-800 hover:bg-emerald-700 border-2 border-emerald-950 rounded-2xl p-4 text-left flex items-start gap-3 text-amber-300">
+          <div class="w-11 h-11 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-shuffle"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-amber-300">隨機綜合挑戰</h3>
+            <p class="text-xs text-emerald-100 mt-0.5">混合多種題型，10 題全面測試！</p>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- 畫面二：一般問答進行中（看解釋、填空、重組、是非、綜合） -->
+    <main id="quiz-screen" class="hidden p-5 sm:p-8">
+      <!-- 進度條與題號 -->
+      <div class="flex items-center justify-between text-sm font-bold text-gray-500 mb-2">
+        <span id="question-counter">第 1 / 10 題</span>
+        <span id="streak-badge" class="text-amber-600 hidden"><i class="fa-solid fa-fire mr-1"></i>連勝 <span id="streak-count">0</span> 題！</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-3 mb-5 overflow-hidden">
+        <div id="progress-bar" class="bg-amber-400 h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
       </div>
 
-      <!-- 教師快速控制列 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-slate-500 font-bold mr-1">難度模式：</span>
-          <button
-            id="mode-basic"
-            type="button"
-            onclick="setDifficulty('basic')"
-            class="px-3.5 py-1.5 rounded-xl font-bold border-2 border-emerald-400 bg-emerald-50 text-emerald-700 transition"
-          >
-            🌱 初階配對
+      <!-- 題目卡片 -->
+      <div id="question-card" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 sm:p-7 mb-5 text-center shadow-inner">
+        <div id="question-emoji" class="text-5xl mb-2">🤔</div>
+        <span id="question-type-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-200 text-amber-900 mb-3">題型</span>
+        <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-gray-900 leading-relaxed">題目載入中...</h2>
+        
+        <!-- 提示按鈕（用於看解釋猜成語） -->
+        <div id="hint-area" class="hidden mt-3">
+          <button id="hint-btn" onclick="showHint()" class="px-4 py-1.5 rounded-full bg-white border border-amber-400 text-amber-800 text-sm font-bold hover:bg-amber-100 transition">
+            <i class="fa-regular fa-lightbulb mr-1"></i>顯示首字提示
           </button>
-          <button
-            id="mode-advanced"
-            type="button"
-            onclick="setDifficulty('advanced')"
-            class="px-3.5 py-1.5 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-purple-300 transition"
-          >
-            🚀 進階辨識
-          </button>
+          <span id="hint-text" class="hidden ml-2 text-amber-700 font-black text-base"></span>
         </div>
+      </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            id="sound-toggle"
-            type="button"
-            onclick="toggleSound()"
-            class="px-3.5 py-1.5 rounded-xl font-bold border-2 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5"
-            aria-pressed="true"
-          >
-            <span id="sound-icon">🔊</span>
-            <span id="sound-label">音效：開啟</span>
+      <!-- 選項區 A：四選一（看解釋 / 選詞填空） -->
+      <div id="options-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5"></div>
+
+      <!-- 選項區 B：成語重組拼拼樂 -->
+      <div id="scramble-area" class="hidden mb-5">
+        <!-- 答案槽 -->
+        <div id="answer-slots" class="flex items-center justify-center gap-3 mb-5">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-dashed border-purple-300 bg-purple-50 flex items-center justify-center text-3xl sm:text-4xl font-black text-purple-900"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-dashed border-purple-300 bg-purple-50 flex items-center justify-center text-3xl sm:text-4xl font-black text-purple-900"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-dashed border-purple-300 bg-purple-50 flex items-center justify-center text-3xl sm:text-4xl font-black text-purple-900"></div>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-dashed border-purple-300 bg-purple-50 flex items-center justify-center text-3xl sm:text-4xl font-black text-purple-900"></div>
+        </div>
+        <!-- 字卡區 -->
+        <div id="tile-pool" class="flex items-center justify-center gap-3 mb-4 flex-wrap"></div>
+        <!-- 復原與清除 -->
+        <div class="flex items-center justify-center gap-3">
+          <button onclick="undoScramble()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>復原一字
           </button>
-          <button
-            type="button"
-            onclick="toggleProjectorMode()"
-            class="px-3.5 py-1.5 rounded-xl font-bold border-2 border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5"
-          >
-            <span>🖥️</span>
-            <span id="projector-label">投影模式</span>
-          </button>
-          <button
-            type="button"
-            onclick="resetProgress()"
-            class="px-3.5 py-1.5 rounded-xl font-bold border-2 border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1.5"
-          >
-            <span>🔄</span>
-            <span>重置進度</span>
+          <button onclick="clearScramble()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
+            <i class="fa-solid fa-trash-can mr-1"></i>全部重選
           </button>
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- 主內容區 -->
-  <main id="main-content" class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
-
-    <!-- ==================== 分頁一：學生自學遊戲 ==================== -->
-    <section id="view-game" aria-label="學生自學遊戲">
-      <!-- 狀態列：進度條、關卡指示、星星得分 -->
-      <div class="bg-white play-card border-4 border-sky-200 p-4 sm:p-5 mb-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="flex items-center gap-2.5">
-            <span id="level-badge" class="px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-800 font-black text-sm sm:text-base">
-              第 1 / 8 關
-            </span>
-            <span id="type-badge" class="px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-800 font-bold text-sm sm:text-base">
-              看圖選喻體
-            </span>
-            <span id="difficulty-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm">
-              初階配對
-            </span>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-800">
-              比喻句魔法屋<span class="text-sky-600">｜小四中文教師教學平台</span>
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium">
-              拖放作答互動自學・支援滑鼠／觸控／電子白板・範例：水母有的像一把小傘、企鵝像一個個演員
-            </p>
-          </div>
-        </div>
-      <!-- 關卡卡片容器 -->
-      <div id="question-container" class="bg-white play-card border-4 border-amber-200 p-5 sm:p-8 shadow-md">
-        <!-- 由 JavaScript 動態渲染 -->
-      </div>
-
-      <!-- 拖放操作工具列（清除重拖、提示亮燈、檢查答案、重設本關） -->
-      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" aria-label="拖放操作列">
-        <button
-          type="button"
-          onclick="clearCurrentDrag()"
-          class="option-btn px-4 py-2.5 bg-white border-slate-300 text-slate-700 font-bold text-sm sm:text-base flex items-center gap-1.5"
-        >
-          <span>🧹</span>
-          <span>清除重拖</span>
+      <!-- 選項區 C：是非糾錯小能手 -->
+      <div id="tf-area" class="hidden grid grid-cols-2 gap-4 mb-5 max-w-lg mx-auto">
+        <button id="tf-true-btn" onclick="selectTF(true)" class="btn-game bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-500 text-emerald-900 font-black text-xl sm:text-2xl py-5 rounded-2xl">
+          用得正確 ⭕
         </button>
-        <button
-          type="button"
-          onclick="hintCurrentQuestion()"
-          class="option-btn px-4 py-2.5 bg-amber-50 border-amber-400 text-amber-800 font-bold text-sm sm:text-base flex items-center gap-1.5"
-        >
-          <span>💡</span>
-          <span>提示亮燈</span>
-        </button>
-        <button
-          type="button"
-          onclick="checkCurrentAnswer()"
-          class="option-btn px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 border-emerald-600 text-white font-black text-sm sm:text-base flex items-center gap-1.5"
-        >
-          <span>✅</span>
-          <span>檢查答案</span>
-        </button>
-        <button
-          type="button"
-          onclick="resetCurrentLevel()"
-          class="option-btn px-4 py-2.5 bg-rose-50 border-rose-300 text-rose-700 font-bold text-sm sm:text-base flex items-center gap-1.5"
-        >
-          <span>↩️</span>
-          <span>重設本關</span>
+        <button id="tf-false-btn" onclick="selectTF(false)" class="btn-game bg-rose-100 hover:bg-rose-200 border-2 border-rose-500 text-rose-900 font-black text-xl sm:text-2xl py-5 rounded-2xl">
+          用錯了 ❌
         </button>
       </div>
 
-      <!-- 即時回饋與拆解區 -->
-      <div id="feedback-box" class="hidden mt-5 play-card border-4 p-5 sm:p-6 shadow-sm animate-pop" role="status" aria-live="polite">
-        <!-- 由 JavaScript 動態渲染 -->
+      <!-- 答題回饋訊息框 -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 border-2 mb-4 pop-in">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="text-2xl mt-0.5"></div>
+          <div class="flex-1">
+            <h3 id="feedback-title" class="font-black text-lg mb-0.5"></h3>
+            <p id="feedback-desc" class="text-sm sm:text-base leading-relaxed"></p>
+          </div>
+        </div>
       </div>
 
-      <!-- 關卡上下頁導覽列 -->
-      <div class="mt-5 flex items-center justify-between gap-3">
-        <button
-          id="prev-btn"
-          type="button"
-          onclick="prevQuestion()"
-          class="option-btn px-4 sm:px-5 py-3 bg-white border-slate-300 text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed"
-          disabled
-        >
-          <span>⬅️</span>
-          <span>上一關</span>
+      <!-- 底部控制按鈕 -->
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="returnToMenu()" class="px-4 py-2 rounded-xl text-gray-500 hover:bg-gray-100 font-bold text-sm transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i>返回主選單
         </button>
-        <button
-          id="next-btn"
-          type="button"
-          onclick="nextQuestion()"
-          class="option-btn px-5 sm:px-7 py-3 bg-gradient-to-r from-sky-500 to-indigo-500 border-sky-600 text-white font-black text-sm sm:text-base flex items-center gap-2"
-        >
-          <span id="next-btn-label">下一關</span>
-          <span>➡️</span>
+        <button id="next-btn" onclick="nextQuestion()" class="hidden btn-game px-7 py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-black rounded-xl border-2 border-emerald-900">
+          下一題 <i class="fa-solid fa-arrow-right ml-1"></i>
         </button>
       </div>
+    </main>
+
+    <!-- 畫面三：成語配對消消樂專屬畫面 -->
+    <main id="match-screen" class="hidden p-5 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-sky-900"><i class="fa-solid fa-puzzle-piece mr-2 text-sky-500"></i>成語配對消消樂</h2>
+          <p class="text-xs sm:text-sm text-gray-600">請點選一個「成語」和它對應的「意思」完成消除！</p>
+        </div>
+        <div class="flex items-center gap-3 font-bold text-sm">
+          <span class="bg-sky-100 text-sky-900 px-3 py-1 rounded-full">已配對：<span id="match-count">0</span> / 6</span>
+          <span class="bg-amber-100 text-amber-900 px-3 py-1 rounded-full">步數：<span id="match-moves">0</span></span>
         </div>
       </div>
 
-      <!-- 常見誤區辨析 -->
-      <div class="bg-white play-card border-4 border-rose-200 p-6 sm:p-8 shadow-sm">
-        <h2 class="text-2xl font-black text-slate-800 mb-4">⚠️ 小四常見誤區辨析</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="rounded-2xl p-5 bg-rose-50 border-2 border-rose-200">
-            <div class="font-black text-rose-700 text-lg mb-1">❌ 不是比喻句</div>
-            <p class="font-bold text-slate-800 text-lg mb-2">「他今天好像生病了。」</p>
-            <p class="text-slate-600 text-sm sm:text-base">
-              雖然有「好像」，但只是表達<strong>猜測或懷疑</strong>，沒有把「他」比作另一種事物。
-            </p>
-          </div>
-          <div class="rounded-2xl p-5 bg-emerald-50 border-2 border-emerald-200">
-            <div class="font-black text-emerald-700 text-lg mb-1">✅ 是比喻句</div>
-            <p class="font-bold text-slate-800 text-lg mb-2">「他的臉色像白紙一樣蒼白。」</p>
-            <p class="text-slate-600 text-sm sm:text-base">
-              以「白紙」比喻臉色的蒼白程度，本體、喻詞、喻體齊全且具相似點。
-            </p>
-          </div>
-          <div class="rounded-2xl p-5 bg-rose-50 border-2 border-rose-200">
-            <div class="font-black text-rose-700 text-lg mb-1">❌ 不是比喻句（同類比較）</div>
-            <p class="font-bold text-slate-800 text-lg mb-2">「妹妹長得像媽媽。」</p>
-            <p class="text-slate-600 text-sm sm:text-base">
-              同類人之間的血緣或外貌相似，屬於一般比較，不是修辭上的比喻。
-            </p>
-          </div>
-          <div class="rounded-2xl p-5 bg-purple-50 border-2 border-purple-200">
-            <div class="font-black text-purple-700 text-lg mb-1">💡 教學提醒</div>
-            <p class="text-slate-600 text-sm sm:text-base">
-              切換至「進階辨識」模式時，遊戲會增加干擾選項與更多非比喻句陷阱，適合課堂後段檢測。
-            </p>
-          </div>
+      <!-- 12 張配對卡片網格 (6 組) -->
+      <div id="match-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-5"></div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="returnToMenu()" class="px-4 py-2 rounded-xl text-gray-500 hover:bg-gray-100 font-bold text-sm transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i>返回主選單
+        </button>
+        <button onclick="startMatchGame()" class="btn-game px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-black text-sm rounded-xl border-2 border-sky-700">
+          <i class="fa-solid fa-rotate-right mr-1"></i>換一組新題目
+        </button>
+      </div>
+    </main>
+
+    <!-- 畫面四：結算畫面 -->
+    <main id="result-screen" class="hidden p-6 sm:p-10 text-center pop-in">
+      <div id="result-stars" class="text-4xl sm:text-5xl text-amber-400 mb-3 tracking-widest">⭐⭐⭐</div>
+      <h2 id="result-title" class="text-3xl font-black text-emerald-900 mb-2">太棒了！挑戰完成！</h2>
+      <p id="result-subtitle" class="text-gray-600 text-base sm:text-lg mb-6">你是成語小達人！</p>
+
+      <!-- 成績單 -->
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 max-w-md mx-auto mb-8 grid grid-cols-3 gap-3">
+        <div>
+          <p class="text-xs text-gray-500 font-bold">總得分</p>
+          <p id="final-score" class="text-2xl sm:text-3xl font-black text-amber-600">0</p>
+        </div>
+        <div class="border-x border-amber-200">
+          <p id="final-metric-label" class="text-xs text-gray-500 font-bold">答對題數</p>
+          <p id="final-correct" class="text-2xl sm:text-3xl font-black text-emerald-700">0/10</p>
+        </div>
+        <div>
+          <p id="final-extra-label" class="text-xs text-gray-500 font-bold">最高連勝</p>
+          <p id="final-streak" class="text-2xl sm:text-3xl font-black text-blue-600">0</p>
         </div>
       </div>
 
-      <!-- 課堂活動建議 -->
-      <div class="bg-white play-card border-4 border-emerald-200 p-6 sm:p-8 shadow-sm">
-        <h2 class="text-2xl font-black text-slate-800 mb-4">🎯 40 分鐘課堂活動建議</h2>
-        <ol class="space-y-3 text-slate-700 text-base">
-          <li class="flex items-start gap-3 bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200">
-            <span class="w-8 h-8 rounded-full bg-emerald-500 text-white font-black flex items-center justify-center shrink-0">1</span>
-            <div><strong>引起動機（5 分鐘）：</strong>開啟「投影模式」，展示「水母有的像一把小傘、企鵝像一個個演員」，請學生說出相似之處。</div>
-          </li>
-          <li class="flex items-start gap-3 bg-sky-50/70 p-4 rounded-2xl border border-sky-200">
-            <span class="w-8 h-8 rounded-full bg-sky-500 text-white font-black flex items-center justify-center shrink-0">2</span>
-            <div><strong>分組平板自學（15 分鐘）：</strong>二人一組使用「初階配對」完成 20 關，觀察即時拆解回饋，記錄最喜歡的一句。</div>
-          </li>
-          <li class="flex items-start gap-3 bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
-            <span class="w-8 h-8 rounded-full bg-amber-500 text-white font-black flex items-center justify-center shrink-0">3</span>
-            <div><strong>真假擂台賽（10 分鐘）：</strong>切換至「進階辨識」，全班舉手搶答「真假比喻大挑戰」，重點討論「好像」的陷阱。</div>
-          </li>
-          <li class="flex items-start gap-3 bg-purple-50/70 p-4 rounded-2xl border border-purple-200">
-            <span class="w-8 h-8 rounded-full bg-purple-500 text-white font-black flex items-center justify-center shrink-0">4</span>
-            <div><strong>總結分享（10 分鐘）：</strong>展示「比喻句小達人證書」結算畫面，請學生口頭分享一個新的喻體。</div>
-          </li>
-        </ol>
-
-        <!-- 拖放教學操作建議與電子白板使用貼士 -->
-        <div class="mt-6 rounded-2xl p-5 bg-indigo-50/80 border-2 border-indigo-200">
-          <h3 class="text-lg font-black text-indigo-900 mb-2">🖐️ 拖放教學操作建議與電子白板貼士</h3>
-          <ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-sm sm:text-base">
-            <li><strong>電子白板輪流作答：</strong>搭配「投影模式」放大詞語卡與籃子，請學生直接以手指或觸控筆拖曳卡片入槽；若卡槽已吸附鎖定，表示該組結構已正確。</li>
-            <li><strong>無障礙點選備援：</strong>遇到部分舊款觸控裝置無法拖曳時，可先點選詞語卡再點目標槽位完成作答。</li>
-            <li><strong>善用「提示亮燈」與「清除重拖」：</strong>遇到「好像」猜測陷阱時，先讓學生點「提示亮燈」觀察關鍵線索，再按「清除重拖」重新分類。</li>
-          </ul>
-        </div>
+      <!-- 按鈕 -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button onclick="restartSameMode()" class="btn-game px-7 py-3 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-black text-lg rounded-2xl border-2 border-amber-600">
+          <i class="fa-solid fa-rotate-right mr-2"></i>再玩一次
+        </button>
+        <button onclick="returnToMenu()" class="btn-game px-7 py-3 bg-emerald-800 hover:bg-emerald-700 text-white font-black text-lg rounded-2xl border-2 border-emerald-950">
+          <i class="fa-solid fa-house mr-2"></i>回主選單
+        </button>
       </div>
-    </section>
-  </main>
+    </main>
+
+  </div>
+
+  <!-- 頁尾小提示 -->
+  <footer class="mt-4 text-center text-xs text-gray-500 font-medium">
+    支援電腦滑鼠、教室電子白板與平板觸控 · 零外部音效依賴
+  </footer>
 
   <script>
-    // ==================== 關卡資料（共 20 關，涵蓋三種拖放題型） ====================
-    const QUESTIONS = [
+    // =========================================================================
+    // 1. 十二個小四核心成語資料庫（含正確例句與錯用例句）
+    // =========================================================================
+    const idiomsData = [
       {
-        id: 1,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '水母有的像＿＿＿＿。',
-        inspiration: '範例靈感：水母有的像一把小傘、企鵝像一個個演員',
-        visualEmoji: '🪼',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '☂️', text: '一把小傘', hint: '圓圓的帽蓋與垂下的觸手很像小傘！' },
-          { id: 'b', emoji: '🪨', text: '一塊石頭', hint: '石頭沉重又僵硬，和水母柔軟漂浮的感覺不同喔。' },
-          { id: 'c', emoji: '⛈️', text: '一朵烏雲', hint: '烏雲通常代表暴風雨，跟水母外型不太像。' },
-          { id: 'd', emoji: '🔑', text: '一串鑰匙', hint: '鑰匙是金屬小物件，難以聯想到水母。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '水母', connector: '像', vehicle: '一把小傘', prefix: '有的' },
-        explanation: '水母圓弧形的鐘狀身體和細長觸手，像一把在海裡張開的小傘。'
+        idiom: "不知所措", emoji: "😰",
+        meaning: "不知道該怎麼辦。",
+        sentence: "第一次面對百人觀眾上台表演，他緊張得（　　　　）。",
+        example: "第一次面對百人觀眾，他緊張得不知所措。",
+        wrongExample: "小華做好了溫習計劃，考試時答題答得不知所措。",
+        wrongReason: "「不知所措」是形容慌張得不知道怎麼辦，做好計劃應該是用「從容不迫」或「得心應手」。"
       },
       {
-        id: 2,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '企鵝搖搖晃晃地走過冰面，像＿＿＿＿。',
-        inspiration: '範例靈感：企鵝像一個個演員',
-        visualEmoji: '🐧',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🎭', text: '一個個演員', hint: '黑白配色像穿燕尾服，步態也很有戲劇感！' },
-          { id: 'b', emoji: '🧊', text: '一塊冰磚', hint: '冰磚不會走路，也無法表現動作。' },
-          { id: 'c', emoji: '🚂', text: '一輛火車', hint: '火車在鐵軌上直線行駛，不像企鵝左右搖晃。' },
-          { id: 'd', emoji: '📱', text: '一部手機', hint: '手機和企鵝的外形與動作都沒有明顯相似點。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '企鵝', connector: '像', vehicle: '一個個演員', prefix: '' },
-        explanation: '企鵝黑白分明的羽毛就像穿著禮服，走起路來像登台演出的演員。'
+        idiom: "全神貫注", emoji: "🧐",
+        meaning: "全部精神都集中在某件事上。",
+        sentence: "妹妹（　　　　）地看故事書，沒聽見媽媽叫她。",
+        example: "妹妹全神貫注看故事書，沒聽見媽媽叫她。",
+        wrongExample: "上課時他全神貫注地一邊偷看漫畫，一邊跟同學聊天。",
+        wrongReason: "「全神貫注」是指精神非常集中在一件事上，不能同時做兩件分心的事。"
       },
       {
-        id: 3,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出白雲的比喻句：',
-        inspiration: '喻詞可選用：像、好像、宛如、猶如。',
-        slots: {
-          tenor: ['白雲', '課本', '鉛筆'],
-          connector: ['像', '宛如', '在'],
-          vehicle: ['棉花糖', '書包', '橡皮擦']
-        },
-        advancedDistractors: {
-          tenor: ['星星'],
-          connector: ['好像', '猶如'],
-          vehicle: ['黑板']
-        },
-        answer: { tenor: '白雲', connector: '像', vehicle: '棉花糖' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '白雲', connector: '像', vehicle: '棉花糖', prefix: '天上的' },
-        explanation: '白雲蓬鬆柔軟、白白胖胖，和棉花糖非常相似！'
+        idiom: "守株待兔", emoji: "🐇",
+        meaning: "死守狹隘經驗，不知變通，或妄想不勞而獲。",
+        sentence: "學習要主動努力，不能（　　　　）等待好成績。",
+        example: "學習要主動努力，不能守株待兔。",
+        wrongExample: "農夫每天辛勤地給莊稼澆水施肥，真是守株待兔的好榜樣。",
+        wrongReason: "「守株待兔」是貶義詞，指不肯努力、只想不勞而獲。"
       },
       {
-        id: 4,
-        type: 'classify',
-        typeLabel: '分類拖放（真比喻 vs 非比喻）',
-        prompt: '把下方的句子卡片拖入「真比喻句」或「不是比喻句」籃子：',
-        inspiration: '小四陷阱提醒：看到「好像」先別急，想想是不是在猜測！',
-        cards: [
-          { id: 'c1', text: '他今天好像生病了。', bucket: 'false', reason: '只是猜測生病，沒有比喻。' },
-          { id: 'c2', text: '水母有的像一把小傘。', bucket: 'true', reason: '以小傘比喻水母外型。' },
-          { id: 'c3', text: '妹妹長得像媽媽。', bucket: 'false', reason: '同類人外貌比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c4', text: '浪花猶如雪白的舞者。', bucket: 'true', reason: '「猶如」為喻詞，比喻生動。' }
-        ],
-        breakdown: { tenor: '水母／浪花', connector: '像／猶如', vehicle: '一把小傘／舞者', prefix: '分類完成' },
-        explanation: '判斷比喻句要看是否有「本體、喻詞、喻體」與相似特徵，猜測或同類比較都不是比喻句。'
+        idiom: "對牛彈琴", emoji: "🐮",
+        meaning: "對不懂道理的人講道理，白費口舌。",
+        sentence: "跟小弟弟解釋複雜的電腦程式，簡直是（　　　　）。",
+        example: "跟他解釋電腦程式，簡直是對牛彈琴。",
+        wrongExample: "音樂家在舞台上演奏動聽的樂曲，觀眾聽得陶醉，真是對牛彈琴。",
+        wrongReason: "觀眾聽得陶醉代表對方聽得懂，不能用「對牛彈琴」。"
       },
       {
-        id: 5,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '夜空中的彎彎月亮，掛在樹梢上像＿＿＿＿。',
-        inspiration: '想像一下月亮的弧度與光芒。',
-        visualEmoji: '🌙',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🛶', text: '一葉小船', hint: '彎彎的形狀像小船在夜空航行！' },
-          { id: 'b', emoji: '🏀', text: '一顆籃球', hint: '籃球是圓形的，和彎月形狀不同。' },
-          { id: 'c', emoji: '🥕', text: '一根蘿蔔', hint: '蘿蔔的顏色與情境都較難配合夜空。' },
-          { id: 'd', emoji: '📐', text: '一把尺子', hint: '尺子是直的，不像彎月。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '月亮', connector: '像', vehicle: '一葉小船', prefix: '夜空中的' },
-        explanation: '彎月弧線優美，常被比作小船，讓夜景更有詩意。'
+        idiom: "畫龍點睛", emoji: "🐉",
+        meaning: "在關鍵處加上一筆，使整體變得生動傳神。",
+        sentence: "最後這句話為整篇作文起了（　　　　）的作用。",
+        example: "最後這句話為作文起了畫龍點睛的作用。",
+        wrongExample: "他不小心把墨水灑在畫紙上，把整幅畫都畫龍點睛了。",
+        wrongReason: "「畫龍點睛」是把作品改得更生動，弄髒畫紙應該用「弄巧反拙」或「美中不足」。"
       },
       {
-        id: 6,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出彩虹的比喻句：',
-        inspiration: '彩虹橫跨天空，色彩繽紛。',
-        slots: {
-          tenor: ['彩虹', '老師', '操場'],
-          connector: ['宛如', '像', '拿著'],
-          vehicle: ['彩橋', '粉筆', '跑道']
-        },
-        advancedDistractors: {
-          tenor: ['雨滴'],
-          connector: ['猶如', '好像'],
-          vehicle: ['水壺']
-        },
-        answer: { tenor: '彩虹', connector: '宛如', vehicle: '彩橋' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '彩虹', connector: '宛如', vehicle: '彩橋', prefix: '雨後的' },
-        explanation: '「宛如」也是常用的喻詞，把彩虹比作連接天地的彩橋。'
+        idiom: "拔苗助長", emoji: "🌱",
+        meaning: "違反事物發展規律，急於求成，反而把事情弄糟。",
+        sentence: "讀書要循序漸進，千萬不可急躁地（　　　　）。",
+        example: "讀書要循序漸進，切勿拔苗助長。",
+        wrongExample: "媽媽耐心陪我每天溫習半小時，慢慢進步，真是拔苗助長。",
+        wrongReason: "循序漸進、慢慢進步是好方法，並不是急於求成的「拔苗助長」。"
       },
       {
-        id: 7,
-        type: 'classify',
-        typeLabel: '分類拖放（真比喻 vs 非比喻）',
-        prompt: '將這些句子拖入正確的籃子，區分真比喻與非比喻：',
-        inspiration: '留意「企鵝像一個個演員」與日常口語的差異。',
-        cards: [
-          { id: 'c7_1', text: '企鵝像一個個演員。', bucket: 'true', reason: '本體、喻詞、喻體齊全。' },
-          { id: 'c7_2', text: '這件外套好像有點緊。', bucket: 'false', reason: '表達主觀感覺與猜測。' },
-          { id: 'c7_3', text: '弟弟的眼睛像爸爸。', bucket: 'false', reason: '父子同類比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c7_4', text: '露珠宛如晶瑩的珍珠。', bucket: 'true', reason: '「宛如」作喻詞，比喻露珠。' }
-        ],
-        breakdown: { tenor: '企鵝／露珠', connector: '像／宛如', vehicle: '演員／珍珠', prefix: '分類完成' },
-        explanation: '只有真正用另一種事物作比喻的句子，才是修辭上的比喻句。'
+        idiom: "亡羊補牢", emoji: "🐑",
+        meaning: "出了問題後趕快補救，以免再受損失。",
+        sentence: "發現成績退步後，現在開始努力正是（　　　　）。",
+        example: "發現成績退步後，現在努力正是亡羊補牢。",
+        wrongExample: "為了預防小偷，我們還沒丟東西就先鎖好門，這叫亡羊補牢。",
+        wrongReason: "「亡羊補牢」是出了問題後才補救；還沒出事前先準備應該用「未雨綢繆」。"
       },
       {
-        id: 8,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '操場上的蒲公英隨風飛舞，猶如＿＿＿＿。',
-        inspiration: '「猶如」也是常見的喻詞，試著把蒲公英拖入空格。',
-        visualEmoji: '🌼',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '❄️', text: '漫天飛舞的雪花', hint: '輕飄飄、白絨絨的樣子很像雪花！' },
-          { id: 'b', emoji: '🧱', text: '沉重的紅磚', hint: '紅磚太重，不會隨風飛舞。' },
-          { id: 'c', emoji: '⚓', text: '生鏽的鐵錨', hint: '鐵錨會下沉，與飛舞相反。' },
-          { id: 'd', emoji: '🕰️', text: '古老的掛鐘', hint: '掛鐘固定在牆上，缺乏相似感。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '蒲公英', connector: '猶如', vehicle: '漫天飛舞的雪花', prefix: '' },
-        explanation: '蒲公英種子輕盈潔白，隨風飄散時猶如雪花紛飛。'
+        idiom: "井底之蛙", emoji: "🐸",
+        meaning: "比喻見識短淺的人。",
+        sentence: "我們要多看書增廣見聞，才不會變成（　　　　）。",
+        example: "多看書增廣見聞，才不會變成井底之蛙。",
+        wrongExample: "陳教授博學多才，走遍世界各地研究，大家都稱讚他是井底之蛙。",
+        wrongReason: "「井底之蛙」比喻見識短淺，用來形容博學多才的教授是不對的。"
       },
       {
-        id: 9,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '落葉在秋風中打轉，宛如＿＿＿＿。',
-        inspiration: '觀察落葉飄落時輕盈旋轉的姿態。',
-        visualEmoji: '🍂',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🦋', text: '翩翩起舞的蝴蝶', hint: '落葉翻飛的姿態像蝴蝶在空中跳舞！' },
-          { id: 'b', emoji: '🧯', text: '滅火器', hint: '滅火器又重又不會在空中起舞。' },
-          { id: 'c', emoji: '🚪', text: '一扇木門', hint: '木門固定在門框上，無法隨風打轉。' },
-          { id: 'd', emoji: '🧲', text: '一塊磁鐵', hint: '磁鐵與落葉的動態沒有相似之處。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '落葉', connector: '宛如', vehicle: '翩翩起舞的蝴蝶', prefix: '秋風中的' },
-        explanation: '以蝴蝶比喻落葉，能把原本凋零的畫面寫得生動優美。'
+        idiom: "水落石出", emoji: "🔍",
+        meaning: "比喻事情的真相完全顯露出來。",
+        sentence: "經過老師細心調查，這件事終於（　　　　）了。",
+        example: "經過老師調查，事情終於水落石出。",
+        wrongExample: "這道數學題太難了，我想了一整天還是想不通，真是水落石出。",
+        wrongReason: "想不通代表還沒找到答案，不能用代表真相大白的「水落石出」。"
       },
       {
-        id: 10,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出星星的比喻句：',
-        inspiration: '夜晚的星星一閃一閃，像在眨眼。',
-        slots: {
-          tenor: ['星星', '書桌', '抹布'],
-          connector: ['像', '好像', '寫著'],
-          vehicle: ['鑽石', '椅子', '水桶']
-        },
-        advancedDistractors: {
-          tenor: ['螢火蟲'],
-          connector: ['宛如', '猶如'],
-          vehicle: ['燈泡']
-        },
-        answer: { tenor: '星星', connector: '像', vehicle: '鑽石' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '星星', connector: '像', vehicle: '鑽石', prefix: '夜空中的' },
-        explanation: '星星閃閃發光，比作鑽石能凸顯它的明亮。'
+        idiom: "半途而廢", emoji: "🏁",
+        meaning: "做事做到一半就停止，沒有恆心。",
+        sentence: "學彈鋼琴要有恆心，不可以遇到困難就（　　　　）。",
+        example: "學彈鋼琴要有恆心，不可半途而廢。",
+        wrongExample: "小強每天堅持跑步，最後成功跑完馬拉松，真是半途而廢。",
+        wrongReason: "堅持跑完代表很有恆心，與「半途而廢」的意思完全相反。"
       },
       {
-        id: 11,
-        type: 'classify',
-        typeLabel: '分類拖放（真比喻 vs 非比喻）',
-        prompt: '把下列句子拖入「真比喻句」或「不是比喻句」籃子：',
-        inspiration: '注意區分「修辭比喻」與「語氣推測」。',
-        cards: [
-          { id: 'c11_1', text: '大樹像一把綠色的大傘。', bucket: 'true', reason: '以大傘比喻大樹樹冠。' },
-          { id: 'c11_2', text: '今天好像快要下雨了。', bucket: 'false', reason: '表達天氣猜測，非比喻。' },
-          { id: 'c11_3', text: '哥哥的聲音像爸爸。', bucket: 'false', reason: '同類人聲音比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c11_4', text: '溪水宛如一條銀帶。', bucket: 'true', reason: '以銀帶比喻溪水蜿蜒。' }
-        ],
-        breakdown: { tenor: '大樹／溪水', connector: '像／宛如', vehicle: '大傘／銀帶', prefix: '分類完成' },
-        explanation: '「像一把綠色的大傘」具備本體、喻詞、喻體，是典型的比喻句。'
+        idiom: "一舉兩得", emoji: "✌️",
+        meaning: "做一件事同時得到兩種好處。",
+        sentence: "走路回學校既環保又能鍛鍊身體，真是（　　　　）。",
+        example: "走路回校既環保又強身，一舉兩得。",
+        wrongExample: "他昨天打球跌傷了腳，今天又弄丟了銀包，真是一舉兩得。",
+        wrongReason: "「一舉兩得」是同時得到兩種好處，遇到兩件倒霉事應該用「禍不單行」。"
       },
       {
-        id: 12,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '清晨的草地上掛滿露珠，像＿＿＿＿。',
-        inspiration: '陽光照射在露珠上會閃閃發亮。',
-        visualEmoji: '💧',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🔮', text: '一顆顆明亮的珍珠', hint: '圓潤又發亮的露珠很像珍珠！' },
-          { id: 'b', emoji: '🧤', text: '一雙厚手套', hint: '手套與小露珠的大小和形狀相差甚遠。' },
-          { id: 'c', emoji: '🎒', text: '一個書包', hint: '書包無法表現露珠晶瑩剔透的特徵。' },
-          { id: 'd', emoji: '🪜', text: '一把木梯', hint: '木梯與露珠沒有相似點。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '露珠', connector: '像', vehicle: '一顆顆明亮的珍珠', prefix: '草地上的' },
-        explanation: '用「珍珠」比喻露珠，能精準傳達圓潤與光澤。'
-      },
-      {
-        id: 13,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出火車的比喻句：',
-        inspiration: '火車鳴笛奔馳，長長的車身很醒目。',
-        slots: {
-          tenor: ['火車', '橡皮', '尺子'],
-          connector: ['猶如', '像', '打開'],
-          vehicle: ['長龍', '文具盒', '作業本']
-        },
-        advancedDistractors: {
-          tenor: ['高鐵'],
-          connector: ['宛如', '好像'],
-          vehicle: ['鐵軌']
-        },
-        answer: { tenor: '火車', connector: '猶如', vehicle: '長龍' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '火車', connector: '猶如', vehicle: '長龍', prefix: '奔馳的' },
-        explanation: '火車車廂相連、蜿蜒前行，猶如一條長龍。'
-      },
-      {
-        id: 14,
-        type: 'classify',
-        typeLabel: '分類拖放（真比喻 vs 非比喻）',
-        prompt: '拖曳句子卡片完成分類，看看哪些才是真正的比喻句：',
-        inspiration: '想一想：有沒有出現「另一種事物」來作對照？',
-        cards: [
-          { id: 'c14_1', text: '小貓的眼睛像兩顆綠寶石。', bucket: 'true', reason: '以綠寶石比喻眼睛色澤。' },
-          { id: 'c14_2', text: '他好像忘記帶水壺了。', bucket: 'false', reason: '表示猜測，不是比喻。' },
-          { id: 'c14_3', text: '姐姐跑得像表姐一樣快。', bucket: 'false', reason: '同類人速度比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c14_4', text: '雪花猶如白色的蝴蝶。', bucket: 'true', reason: '比喻雪花飛舞的形態。' }
-        ],
-        breakdown: { tenor: '眼睛／雪花', connector: '像／猶如', vehicle: '綠寶石／蝴蝶', prefix: '分類完成' },
-        explanation: '比喻句重在跨類聯想，同類比較或猜測都不算比喻。'
-      },
-      {
-        id: 15,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '夏天的太陽掛在空中，像＿＿＿＿。',
-        inspiration: '感受夏日正午熾熱又圓亮的光芒。',
-        visualEmoji: '☀️',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🔥', text: '一團燃燒的火球', hint: '火熱又耀眼的太陽很像火球！' },
-          { id: 'b', emoji: '🧦', text: '一隻棉襪', hint: '棉襪與太陽的溫度、形狀都不同。' },
-          { id: 'c', emoji: '📎', text: '一枚迴紋針', hint: '迴紋針太小，難以聯想太陽。' },
-          { id: 'd', emoji: '🥄', text: '一把湯匙', hint: '湯匙與太陽沒有明顯相似之處。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '太陽', connector: '像', vehicle: '一團燃燒的火球', prefix: '夏天的' },
-        explanation: '以火球比喻夏日太陽，能讓人立刻感受到熱力。'
-      },
-      {
-        id: 16,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出荷葉的比喻句：',
-        inspiration: '池塘裡的荷葉翠綠寬大，像撐開的傘。',
-        slots: {
-          tenor: ['荷葉', '黑板', '粉筆盒'],
-          connector: ['像', '宛如', '擦拭'],
-          vehicle: ['圓盤', '牆壁', '字典']
-        },
-        advancedDistractors: {
-          tenor: ['睡蓮'],
-          connector: ['猶如', '好像'],
-          vehicle: ['翡翠']
-        },
-        answer: { tenor: '荷葉', connector: '像', vehicle: '圓盤' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '荷葉', connector: '像', vehicle: '圓盤', prefix: '池塘裡的' },
-        explanation: '荷葉寬圓平整，比作圓盤既貼切又好記。'
-      },
-      {
-        id: 17,
-        type: 'classify',
-        typeLabel: '分類拖放（真比喻 vs 非比喻）',
-        prompt: '把句子拖入正確籃子，鍛鍊小四修辭眼力：',
-        inspiration: '再次核對「本體、喻詞、喻體」三要素。',
-        cards: [
-          { id: 'c17_1', text: '楓葉像一團團跳動的火焰。', bucket: 'true', reason: '以火焰比喻火紅楓葉。' },
-          { id: 'c17_2', text: '這題數學好像有點難。', bucket: 'false', reason: '主觀感受與猜測，非比喻。' },
-          { id: 'c17_3', text: '小明的字跡像爺爺。', bucket: 'false', reason: '同類人筆跡比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c17_4', text: '山峰宛如巨人的手臂。', bucket: 'true', reason: '比喻山峰高聳輪廓。' }
-        ],
-        breakdown: { tenor: '楓葉／山峰', connector: '像／宛如', vehicle: '火焰／手臂', prefix: '分類完成' },
-        explanation: '楓葉紅得像火焰，色彩與動態都很有畫面感。'
-      },
-      {
-        id: 18,
-        type: 'match',
-        typeLabel: '找對喻體配對',
-        prompt: '冬天窗玻璃上的冰花，像＿＿＿＿。',
-        inspiration: '冰花有著細緻分叉的紋路。',
-        visualEmoji: '❄️',
-        visualCaption: '把合適的喻體卡片拖入句子空格',
-        options: [
-          { id: 'a', emoji: '🌿', text: '精緻的銀色蕨類', hint: '冰花細碎的枝葉紋路很像蕨類植物！' },
-          { id: 'b', emoji: '🧱', text: '一塊水泥磚', hint: '水泥磚粗糙厚重，不像冰花。' },
-          { id: 'c', emoji: '🔋', text: '一顆電池', hint: '電池與冰花沒有相似特徵。' },
-          { id: 'd', emoji: '🪑', text: '一張摺疊椅', hint: '摺疊椅難以聯想到冰花。', advancedOnly: true }
-        ],
-        answer: 'a',
-        breakdown: { tenor: '冰花', connector: '像', vehicle: '精緻的銀色蕨類', prefix: '窗玻璃上的' },
-        explanation: '細緻的紋路最能凸顯比喻的觀察力。'
-      },
-      {
-        id: 19,
-        type: 'build',
-        typeLabel: '拼出比喻句',
-        prompt: '將【本體】、【喻詞】、【喻體】卡片拖入對應槽位，拼出海浪的比喻句：',
-        inspiration: '海浪一波接一波拍打岸邊，白花花的。',
-        slots: {
-          tenor: ['海浪', '課桌', '書籤'],
-          connector: ['宛如', '像', '夾著'],
-          vehicle: ['戰鼓', '窗簾', '筆袋']
-        },
-        advancedDistractors: {
-          tenor: ['潮水'],
-          connector: ['猶如', '好像'],
-          vehicle: ['白馬']
-        },
-        answer: { tenor: '海浪', connector: '宛如', vehicle: '戰鼓' },
-        validConnectors: ['像', '好像', '宛如', '猶如'],
-        breakdown: { tenor: '海浪', connector: '宛如', vehicle: '戰鼓', prefix: '拍岸的' },
-        explanation: '海浪聲勢浩大，比作戰鼓能強化聽覺描寫。'
-      },
-      {
-        id: 20,
-        type: 'classify',
-        typeLabel: '分類拖放（終極挑戰）',
-        prompt: '完成最後一關分類挑戰，成為比喻句小達人：',
-        inspiration: '回顧本課範例：水母有的像一把小傘、企鵝像一個個演員。',
-        cards: [
-          { id: 'c20_1', text: '企鵝像一個個演員。', bucket: 'true', reason: '經典比喻句範例。' },
-          { id: 'c20_2', text: '我好像聽見下課鐘聲了。', bucket: 'false', reason: '表示猜測，不是比喻。' },
-          { id: 'c20_3', text: '妹妹的笑聲像媽媽。', bucket: 'false', reason: '同類人比較，非比喻。' }
-        ],
-        advancedCards: [
-          { id: 'c20_4', text: '水母有的像一把小傘。', bucket: 'true', reason: '經典比喻句範例。' }
-        ],
-        breakdown: { tenor: '企鵝／水母', connector: '像', vehicle: '演員／小傘', prefix: '全關卡完成' },
-        explanation: '恭喜完成 20 關拖放挑戰！你已經能熟練辨識與拼出比喻句了。'
+        idiom: "助人為樂", emoji: "🤝",
+        meaning: "把幫助別人當作快樂的事。",
+        sentence: "班長平時（　　　　），大家都非常喜歡他。",
+        example: "班長平時助人為樂，大家都喜歡他。",
+        wrongExample: "小芳遇到困難向他求助，他卻冷漠地拒絕了，真是助人為樂。",
+        wrongReason: "拒絕幫助別人並不是「助人為樂」。"
       }
     ];
 
-    // ==================== 狀態管理 ====================
-    const state = {
-      currentIndex: 0,
-      difficulty: 'basic', // 'basic' | 'advanced'
-      soundEnabled: true,
-      answers: {}, // questionId -> { isCorrect, locked, wrongZones, matchId, buildSelection, buckets, hintId }
-      selectedFallback: null, // 無障礙點選備援：{ qId, kind, payload }
-      stars: 0,
-      firstTryCount: 0,
-      attemptedIds: new Set()
-    };
-
-    // 拖放引擎狀態（支援 HTML5 Drag & Drop + Pointer/Touch Ghost）
-    const dragState = {
-      active: false,
-      pointerId: null,
-      payload: null, // { kind: 'match'|'build'|'classify', id/slot/cardId, value, label }
-      ghostEl: null,
-      hoverZone: null
-    };
-
-    // Web Audio API 輕快音效合成器（無需外部音檔）
+    // =========================================================================
+    // 2. Web Audio API 輕快合成音效（免外部音檔）
+    // =========================================================================
     let audioCtx = null;
+    let soundEnabled = true;
+
     function getAudioCtx() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
-    function playTone(type) {
-      if (!state.soundEnabled) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
+    function playTone(freq, start, duration, type = 'sine', gainVal = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx || !soundEnabled) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime + start);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + start);
+      osc.stop(ctx.currentTime + start + duration);
+    }
 
-        if (type === 'correct') {
-          [523.25, 659.25, 783.99].forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + i * 0.08);
-            gain.gain.setValueAtTime(0.14, now + i * 0.08);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.26);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + i * 0.08);
-            osc.stop(now + i * 0.08 + 0.28);
-          });
-        } else if (type === 'wrong') {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(280, now);
-          osc.frequency.linearRampToValueAtTime(220, now + 0.22);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.26);
-        } else if (type === 'click') {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(440, now);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        }
-      } catch (e) {
-        // 忽略受限環境的音訊錯誤
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === 'correct') {
+        playTone(523.25, 0, 0.12, 'triangle');
+        playTone(659.25, 0.08, 0.12, 'triangle');
+        playTone(783.99, 0.16, 0.22, 'triangle');
+      } else if (kind === 'wrong') {
+        playTone(260, 0, 0.15, 'sawtooth', 0.08);
+        playTone(195, 0.12, 0.22, 'sawtooth', 0.08);
+      } else if (kind === 'match') {
+        playTone(587.33, 0, 0.1, 'sine');
+        playTone(880, 0.08, 0.18, 'sine');
+      } else if (kind === 'click') {
+        playTone(660, 0, 0.05, 'sine', 0.07);
+      } else if (kind === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.11, 0.28, 'triangle'));
       }
     }
 
-    // 彩帶慶祝動畫
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+    });
+
+    // 彩紙慶祝動畫
     function launchConfetti() {
-      const colors = ['#38bdf8', '#facc15', '#fb7185', '#34d399', '#a78bfa'];
-      for (let i = 0; i < 28; i++) {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#fbbf24', '#10b981', '#38bdf8', '#fb7185', '#a78bfa'];
+      for (let i = 0; i < 45; i++) {
         const piece = document.createElement('div');
-        piece.className = 'confetti-piece';
+        piece.className = 'confetti-piece rounded-sm';
         piece.style.left = Math.random() * 100 + 'vw';
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.animationDuration = (1.4 + Math.random() * 1.2) + 's';
-        piece.style.animationDelay = (Math.random() * 0.25) + 's';
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 2800);
+        piece.style.width = (8 + Math.random() * 8) + 'px';
+        piece.style.height = (8 + Math.random() * 10) + 'px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
       }
     }
 
-    // ==================== 導覽與控制列 ====================
-    function switchTab(tab) {
-      playTone('click');
-      const gameView = document.getElementById('view-game');
-      const guideView = document.getElementById('view-guide');
-      const tabGame = document.getElementById('tab-game');
-      const tabGuide = document.getElementById('tab-guide');
+    // 洗牌工具
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
 
-      if (tab === 'game') {
-        gameView.classList.remove('hidden');
-        guideView.classList.add('hidden');
-        tabGame.className = 'px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 bg-sky-500 text-white shadow';
-        tabGuide.className = 'px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 text-slate-600 hover:bg-white';
+    // =========================================================================
+    // 3. 遊戲全域狀態與計時器
+    // =========================================================================
+    let currentMode = 'mixed';
+    let timerEnabled = false;
+    let timerInterval = null;
+    let timeLeft = 20;
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let isAnswered = false;
+
+    // 重組模式狀態
+    let scrambleTarget = '';
+    let scramblePicked = []; // { char, tileIdx }
+
+    // 配對模式狀態
+    let matchSelected = [];
+    let matchedPairs = 0;
+    let matchMoves = 0;
+    let matchLock = false;
+
+    function toggleTimerMode() {
+      timerEnabled = !timerEnabled;
+      const btn = document.getElementById('timer-toggle');
+      const txt = document.getElementById('timer-toggle-text');
+      if (timerEnabled) {
+        btn.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-amber-400 border-amber-500 text-emerald-950";
+        txt.textContent = "計時：開";
       } else {
-        guideView.classList.remove('hidden');
-        gameView.classList.add('hidden');
-        tabGuide.className = 'px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 bg-purple-500 text-white shadow';
-        tabGame.className = 'px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition flex items-center gap-2 text-slate-600 hover:bg-white';
+        btn.className = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 bg-emerald-800 border-emerald-600 text-emerald-100 hover:bg-emerald-700";
+        txt.textContent = "計時：關";
+        stopTimer();
+        document.getElementById('timer-badge').classList.add('hidden');
       }
+      playSound('click');
     }
 
-    function setDifficulty(mode) {
-      playTone('click');
-      state.difficulty = mode;
-      const basicBtn = document.getElementById('mode-basic');
-      const advBtn = document.getElementById('mode-advanced');
-      const badge = document.getElementById('difficulty-badge');
-
-      if (mode === 'basic') {
-        basicBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold border-2 border-emerald-400 bg-emerald-50 text-emerald-700 transition';
-        advBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-purple-300 transition';
-        badge.textContent = '初階配對';
-        badge.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm';
-      } else {
-        advBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold border-2 border-purple-400 bg-purple-50 text-purple-700 transition';
-        basicBtn.className = 'px-3.5 py-1.5 rounded-xl font-bold border-2 border-slate-200 bg-white text-slate-600 hover:border-emerald-300 transition';
-        badge.textContent = '進階辨識';
-        badge.className = 'px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-bold text-xs sm:text-sm';
-      }
-      renderQuestion();
-    }
-
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      const btn = document.getElementById('sound-toggle');
-      const icon = document.getElementById('sound-icon');
-      const label = document.getElementById('sound-label');
-      btn.setAttribute('aria-pressed', String(state.soundEnabled));
-      if (state.soundEnabled) {
-        icon.textContent = '🔊';
-        label.textContent = '音效：開啟';
-        playTone('click');
-      } else {
-        icon.textContent = '🔇';
-        label.textContent = '音效：關閉';
-      }
-    }
-
-    function toggleProjectorMode() {
-      playTone('click');
-      document.body.classList.toggle('projector-mode');
-      const active = document.body.classList.contains('projector-mode');
-      document.getElementById('projector-label').textContent = active ? '退出投影' : '投影模式';
-    }
-
-    function toggleFullscreen() {
-      playTone('click');
-      try {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      } catch (e) {}
-    }
-
-    function resetProgress() {
-      playTone('click');
-      state.currentIndex = 0;
-      state.answers = {};
-      state.selectedFallback = null;
-      state.stars = 0;
-      state.firstTryCount = 0;
-      state.attemptedIds.clear();
-      document.getElementById('certificate-modal').classList.add('hidden');
-      renderStats();
-      renderStepDots();
-      renderQuestion();
-      showToast('已重置所有作答進度，可以重新開始挑戰！');
-    }
-
-    function resetCurrentLevel() {
-      playTone('click');
-      const q = QUESTIONS[state.currentIndex];
-      delete state.answers[q.id];
-      state.selectedFallback = null;
-      renderQuestion();
-      showToast('已重設本關拖放卡片！');
-    }
-
-    function clearCurrentDrag() {
-      playTone('click');
-      const q = QUESTIONS[state.currentIndex];
-      const rec = state.answers[q.id];
-      if (rec && rec.locked) {
-        showToast('本關已吸附鎖定，若要重來請按「重設本關」。');
+    function startQuestionTimer(seconds = 20) {
+      stopTimer();
+      if (!timerEnabled) {
+        document.getElementById('timer-badge').classList.add('hidden');
         return;
       }
-      delete state.answers[q.id];
-      state.selectedFallback = null;
-      renderQuestion();
-      showToast('已清除本關拖放內容，可重新拖曳！');
+      timeLeft = seconds;
+      const badge = document.getElementById('timer-badge');
+      const text = document.getElementById('timer-text');
+      badge.classList.remove('hidden');
+      text.textContent = timeLeft;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        text.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
     }
 
-    function hintCurrentQuestion() {
-      playTone('click');
-      const q = QUESTIONS[state.currentIndex];
-      const prev = state.answers[q.id] || {};
-      let hintText = '';
-
-      if (q.type === 'match') {
-        const target = q.options.find(o => o.id === q.answer);
-        prev.hintId = target.id;
-        hintText = `亮燈提示：試著把「${target.text}」拖入句子空格！`;
-      } else if (q.type === 'build') {
-        const cur = prev.buildSelection || {};
-        if (!cur.tenor) {
-          prev.hintSlot = 'tenor';
-          hintText = `亮燈提示：先找本體「${q.answer.tenor}」拖入【本體】槽位。`;
-        } else if (!cur.connector) {
-          prev.hintSlot = 'connector';
-          hintText = `亮燈提示：再找喻詞「${q.answer.connector}」拖入【喻詞】槽位。`;
-        } else {
-          prev.hintSlot = 'vehicle';
-          hintText = `亮燈提示：最後把喻體「${q.answer.vehicle}」拖入【喻體】槽位。`;
-        }
-      } else if (q.type === 'classify') {
-        const cards = getClassifyCards(q);
-        const buckets = prev.buckets || {};
-        const pending = cards.find(c => buckets[c.id] !== c.bucket);
-        if (pending) {
-          prev.hintCardId = pending.id;
-          const bucketName = pending.bucket === 'true' ? '真比喻句' : '不是比喻句';
-          hintText = `亮燈提示：把「${pending.text}」拖入「${bucketName}」籃子。`;
-        } else {
-          hintText = '所有句子都已放對籃子，按「檢查答案」領取星星吧！';
-        }
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
       }
-
-      state.answers[q.id] = prev;
-      renderQuestion();
-      showToast(hintText);
     }
 
-    function getClassifyCards(q) {
-      return state.difficulty === 'advanced'
-        ? [...q.cards, ...(q.advancedCards || [])]
-        : q.cards;
+    function handleTimeout() {
+      if (isAnswered) return;
+      isAnswered = true;
+      streak = 0;
+      playSound('wrong');
+      const q = questions[currentIndex];
+      showFeedback(false, `時間到！正確答案是「${q.idiom}」`, `意思：${q.meaning}`);
+      revealNextButton();
     }
 
-    // ==================== 拖放互動核心（滑鼠 + 觸控 + 無障礙點選） ====================
-    function attachDragHandlers() {
-      const chips = document.querySelectorAll('[data-drag-payload]');
-      chips.forEach(chip => {
-        // HTML5 Drag & Drop（桌機滑鼠）
-        chip.setAttribute('draggable', chip.dataset.locked === 'true' ? 'false' : 'true');
-        chip.addEventListener('dragstart', e => {
-          if (chip.dataset.locked === 'true') {
-            e.preventDefault();
-            return;
-          }
-          const payload = JSON.parse(chip.dataset.dragPayload);
-          dragState.payload = payload;
-          chip.classList.add('is-dragging');
-          if (e.dataTransfer) {
-            e.dataTransfer.setData('text/plain', chip.dataset.dragPayload);
-            e.dataTransfer.effectAllowed = 'move';
-          }
-        });
-
-        chip.addEventListener('dragend', () => {
-          chip.classList.remove('is-dragging');
-          clearDropHighlights();
-          dragState.payload = null;
-        });
-
-        // Pointer Events（平板觸控 / 電子白板）
-        chip.addEventListener('pointerdown', e => {
-          if (chip.dataset.locked === 'true') return;
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-          const payload = JSON.parse(chip.dataset.dragPayload);
-          state.selectedFallback = { qId: QUESTIONS[state.currentIndex].id, payload };
-          chips.forEach(c => c.classList.remove('is-selected-fallback'));
-          chip.classList.add('is-selected-fallback');
-
-          // 觸控或筆控啟動浮動替身拖曳
-          if (e.pointerType !== 'mouse') {
-            e.preventDefault();
-            startPointerDrag(e, chip, payload);
-          }
-        });
-      });
-
-      const zones = document.querySelectorAll('[data-drop-zone]');
-      zones.forEach(zone => {
-        zone.addEventListener('dragover', e => {
-          if (zone.dataset.locked === 'true') return;
-          e.preventDefault();
-          zone.classList.add('is-drag-over');
-        });
-
-        zone.addEventListener('dragleave', () => {
-          zone.classList.remove('is-drag-over');
-        });
-
-        zone.addEventListener('drop', e => {
-          if (zone.dataset.locked === 'true') return;
-          e.preventDefault();
-          zone.classList.remove('is-drag-over');
-          let payload = dragState.payload;
-          if (!payload && e.dataTransfer) {
-            try {
-              payload = JSON.parse(e.dataTransfer.getData('text/plain'));
-            } catch (_) {}
-          }
-          if (payload) {
-            handleDropToZone(zone, payload);
-          }
-        });
-
-        // 無障礙點選備援：先點卡片再點槽位
-        zone.addEventListener('click', () => {
-          if (zone.dataset.locked === 'true') return;
-          const q = QUESTIONS[state.currentIndex];
-          if (state.selectedFallback && state.selectedFallback.qId === q.id) {
-            handleDropToZone(zone, state.selectedFallback.payload);
-            state.selectedFallback = null;
-          }
-        });
+    // =========================================================================
+    // 4. 切換畫面與啟動模式
+    // =========================================================================
+    function hideAllScreens() {
+      stopTimer();
+      ['start-screen', 'quiz-screen', 'match-screen', 'result-screen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
       });
     }
 
-    function startPointerDrag(e, sourceEl, payload) {
-      playTone('click');
-      dragState.active = true;
-      dragState.pointerId = e.pointerId;
-      dragState.payload = payload;
-      sourceEl.classList.add('is-dragging');
-
-      const ghost = sourceEl.cloneNode(true);
-      ghost.classList.remove('is-dragging', 'is-selected-fallback');
-      ghost.classList.add('drag-ghost');
-      ghost.style.width = `${Math.min(sourceEl.offsetWidth, 280)}px`;
-      ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY}px`;
-      document.body.appendChild(ghost);
-      dragState.ghostEl = ghost;
-
-      const onMove = moveEvent => {
-        if (!dragState.active || moveEvent.pointerId !== dragState.pointerId) return;
-        moveEvent.preventDefault();
-        ghost.style.left = `${moveEvent.clientX}px`;
-        ghost.style.top = `${moveEvent.clientY}px`;
-
-        clearDropHighlights();
-        const target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
-        const zone = target ? target.closest('[data-drop-zone]') : null;
-        if (zone && zone.dataset.locked !== 'true') {
-          zone.classList.add('is-drag-over');
-          dragState.hoverZone = zone;
-        } else {
-          dragState.hoverZone = null;
-        }
-      };
-
-      const onUp = upEvent => {
-        if (!dragState.active || upEvent.pointerId !== dragState.pointerId) return;
-        cleanupPointerDrag();
-        const target = document.elementFromPoint(upEvent.clientX, upEvent.clientY);
-        const zone = (target && target.closest('[data-drop-zone]')) || dragState.hoverZone;
-        if (zone && zone.dataset.locked !== 'true') {
-          handleDropToZone(zone, payload);
-        }
-        dragState.hoverZone = null;
-        dragState.payload = null;
-      };
-
-      window.addEventListener('pointermove', onMove, { passive: false });
-      window.addEventListener('pointerup', onUp, { once: true });
-      window.addEventListener('pointercancel', onUp, { once: true });
-      dragState._cleanup = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
-      };
+    function returnToMenu() {
+      hideAllScreens();
+      document.getElementById('score-badge').classList.add('hidden');
+      document.getElementById('timer-badge').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
     }
 
-    function cleanupPointerDrag() {
-      dragState.active = false;
-      if (dragState._cleanup) dragState._cleanup();
-      if (dragState.ghostEl) {
-        dragState.ghostEl.remove();
-        dragState.ghostEl = null;
-      }
-      document.querySelectorAll('.drag-chip.is-dragging').forEach(el => el.classList.remove('is-dragging'));
-      clearDropHighlights();
-    }
+    function startGame(mode) {
+      playSound('click');
+      currentMode = mode;
+      score = 0;
+      correctCount = 0;
+      streak = 0;
+      maxStreak = 0;
+      updateScoreUI();
+      document.getElementById('score-badge').classList.remove('hidden');
 
-    function clearDropHighlights() {
-      document.querySelectorAll('[data-drop-zone].is-drag-over').forEach(el => el.classList.remove('is-drag-over'));
-    }
-
-    function handleDropToZone(zone, payload) {
-      const q = QUESTIONS[state.currentIndex];
-      const zoneKind = zone.dataset.zoneKind;
-      const prev = state.answers[q.id] || {};
-      prev.wrongZones = {};
-
-      if (q.type === 'match' && payload.kind === 'match' && zoneKind === 'match-blank') {
-        playTone('click');
-        prev.matchId = payload.optionId;
-        state.answers[q.id] = prev;
-        renderQuestion();
-      } else if (q.type === 'build' && payload.kind === 'build' && zoneKind === `build-${payload.slot}`) {
-        playTone('click');
-        const buildSelection = { ...(prev.buildSelection || {}) };
-        buildSelection[payload.slot] = payload.word;
-        prev.buildSelection = buildSelection;
-        state.answers[q.id] = prev;
-        renderQuestion();
-      } else if (q.type === 'classify' && payload.kind === 'classify' && zoneKind.startsWith('bucket-')) {
-        playTone('click');
-        const bucketKey = zoneKind.replace('bucket-', '');
-        const buckets = { ...(prev.buckets || {}) };
-        buckets[payload.cardId] = bucketKey;
-        prev.buckets = buckets;
-        state.answers[q.id] = prev;
-        renderQuestion();
-      } else {
-        playTone('wrong');
-        zone.classList.add('is-wrong');
-        showToast('這張卡片不適合放進這個槽位喔，試試看其他位置！');
-      }
-    }
-
-    // ==================== 檢查答案與計分 ====================
-    function checkCurrentAnswer() {
-      const q = QUESTIONS[state.currentIndex];
-      const prev = state.answers[q.id] || {};
-      let isCorrect = false;
-      let wrongZones = {};
-
-      if (q.type === 'match') {
-        if (!prev.matchId) {
-          showToast('請先將喻體卡片拖入句子空格！');
-          return;
-        }
-        isCorrect = prev.matchId === q.answer;
-        if (!isCorrect) wrongZones['match-blank'] = true;
-      } else if (q.type === 'build') {
-        const b = prev.buildSelection || {};
-        if (!b.tenor || !b.connector || !b.vehicle) {
-          showToast('請將【本體】、【喻詞】、【喻體】三張卡片都拖入槽位！');
-          return;
-        }
-        const okTenor = b.tenor === q.answer.tenor;
-        const okConn = (q.validConnectors || [q.answer.connector]).includes(b.connector);
-        const okVehicle = b.vehicle === q.answer.vehicle;
-        isCorrect = okTenor && okConn && okVehicle;
-        if (!okTenor) wrongZones.tenor = true;
-        if (!okConn) wrongZones.connector = true;
-        if (!okVehicle) wrongZones.vehicle = true;
-      } else if (q.type === 'classify') {
-        const cards = getClassifyCards(q);
-        const buckets = prev.buckets || {};
-        const allPlaced = cards.every(c => Boolean(buckets[c.id]));
-        if (!allPlaced) {
-          showToast('請先將所有句子卡片拖入「真比喻句」或「不是比喻句」籃子！');
-          return;
-        }
-        isCorrect = cards.every(c => buckets[c.id] === c.bucket);
-        if (!isCorrect) {
-          cards.forEach(c => {
-            if (buckets[c.id] !== c.bucket) wrongZones[buckets[c.id]] = true;
-          });
-        }
+      if (mode === 'match') {
+        startMatchGame();
+        return;
       }
 
-      const firstTime = !state.attemptedIds.has(q.id);
-      if (firstTime) {
-        state.attemptedIds.add(q.id);
-        if (isCorrect) state.firstTryCount += 1;
-      }
+      // 準備題庫（一般模式 10 題或 12 題）
+      const count = mode === 'mixed' ? 10 : idiomsData.length;
+      const pickedIdioms = shuffleArray(idiomsData).slice(0, count);
+      const mixedPool = ['meaning', 'fill', 'scramble', 'tf'];
 
-      const wasLocked = Boolean(prev.locked);
-      if (isCorrect && !wasLocked) {
-        state.stars += state.difficulty === 'advanced' ? 2 : 1;
-      }
+      questions = pickedIdioms.map((item) => {
+        const qType = mode === 'mixed' ? mixedPool[Math.floor(Math.random() * mixedPool.length)] : mode;
+        const distractors = shuffleArray(
+          idiomsData.filter(d => d.idiom !== item.idiom).map(d => d.idiom)
+        ).slice(0, 3);
+        const options = shuffleArray([item.idiom, ...distractors]);
+        const isCorrectExample = Math.random() < 0.5;
+        return { ...item, qType, options, isCorrectExample };
+      });
 
-      state.answers[q.id] = {
-        ...prev,
-        isCorrect,
-        locked: isCorrect ? true : false,
-        wrongZones
-      };
-
-      const card = document.getElementById('question-container');
-      card.classList.remove('animate-pop', 'animate-shake');
-      void card.offsetWidth;
-
-      if (isCorrect) {
-        playTone('correct');
-        launchConfetti();
-        card.classList.add('animate-pop');
-      } else {
-        playTone('wrong');
-        card.classList.add('animate-shake');
-      }
-
+      currentIndex = 0;
+      hideAllScreens();
+      document.getElementById('quiz-screen').classList.remove('hidden');
       renderQuestion();
     }
 
-    // ==================== 渲染關卡 ====================
-    function renderStats() {
-      const q = QUESTIONS[state.currentIndex];
-      const levelBadge = document.getElementById('level-badge');
-      const typeBadge = document.getElementById('type-badge');
-      const prevBtn = document.getElementById('prev-btn');
-      const nextBtnLabel = document.getElementById('next-btn-label');
+    function restartSameMode() {
+      startGame(currentMode);
+    }
 
-      if (levelBadge) levelBadge.textContent = `第 ${state.currentIndex + 1} / ${QUESTIONS.length} 關`;
-      if (typeBadge) typeBadge.textContent = q.typeLabel;
-      if (prevBtn) prevBtn.disabled = state.currentIndex === 0;
-      if (nextBtnLabel) {
-        nextBtnLabel.textContent = state.currentIndex === QUESTIONS.length - 1 ? '查看證書' : '下一關';
+    function updateScoreUI() {
+      document.getElementById('score-text').textContent = score;
+      const streakBadge = document.getElementById('streak-badge');
+      if (streak >= 2) {
+        streakBadge.classList.remove('hidden');
+        document.getElementById('streak-count').textContent = streak;
+      } else {
+        streakBadge.classList.add('hidden');
       }
     }
 
-    function renderStepDots() {
-      const dotsEl = document.getElementById('step-dots');
-      if (!dotsEl) return;
-      dotsEl.innerHTML = QUESTIONS.map((q, idx) => {
-        const rec = state.answers[q.id];
-        const isCurrent = idx === state.currentIndex;
-        const done = rec && rec.locked;
-        const cls = done
-          ? 'bg-emerald-500 text-white border-emerald-600'
-          : isCurrent
-            ? 'bg-sky-500 text-white border-sky-600'
-            : 'bg-slate-100 text-slate-600 border-slate-200';
-        return `<button type="button" onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-full border-2 font-black text-xs transition ${cls}">${idx + 1}</button>`;
-      }).join('');
-    }
-
-    function jumpToQuestion(idx) {
-      if (idx < 0 || idx >= QUESTIONS.length) return;
-      playTone('click');
-      state.currentIndex = idx;
-      state.selectedFallback = null;
-      renderQuestion();
-    }
-
-    function showToast(message) {
-      let toast = document.getElementById('game-toast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'game-toast';
-        toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm sm:text-base shadow-xl transition-opacity duration-300 opacity-0 pointer-events-none max-w-[90vw] text-center';
-        document.body.appendChild(toast);
-      }
-      toast.textContent = message;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2600);
-    }
-
+    // =========================================================================
+    // 5. 渲染與處理 4 種問答題型
+    // =========================================================================
     function renderQuestion() {
-      const q = QUESTIONS[state.currentIndex];
-      const container = document.getElementById('question-container');
-      const rec = state.answers[q.id] || {};
-      const locked = Boolean(rec.locked);
-      const wrongZones = rec.wrongZones || {};
+      isAnswered = false;
+      const q = questions[currentIndex];
+      const total = questions.length;
 
-      renderStats();
-      renderStepDots();
+      document.getElementById('question-counter').textContent = `第 ${currentIndex + 1} / ${total} 題`;
+      document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById('question-emoji').textContent = q.emoji;
 
-      let html = `
-        <div class="mb-5">
-          <p class="text-xs sm:text-sm font-bold text-sky-600 bg-sky-50 inline-block px-3 py-1 rounded-full border border-sky-200 mb-3">
-            ${q.inspiration}
-          </p>
-          <h2 class="projector-xl text-2xl sm:text-3xl font-black text-slate-800 leading-snug">
-            ${q.prompt}
-          </h2>
-        </div>
-      `;
+      // 隱藏所有選項區域與回饋
+      document.getElementById('options-grid').classList.add('hidden');
+      document.getElementById('scramble-area').classList.add('hidden');
+      document.getElementById('tf-area').classList.add('hidden');
+      document.getElementById('hint-area').classList.add('hidden');
+      document.getElementById('hint-text').classList.add('hidden');
+      document.getElementById('hint-btn').classList.remove('hidden');
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
 
-      if (q.type === 'match') {
-        const chosenOpt = q.options.find(o => o.id === rec.matchId);
-        const visibleOptions = q.options.filter(opt => state.difficulty === 'advanced' || !opt.advancedOnly);
+      const tag = document.getElementById('question-type-tag');
+      const qText = document.getElementById('question-text');
 
-        html += `
-          <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
-            <div class="w-full md:w-52 shrink-0 bg-gradient-to-b from-sky-50 to-indigo-50 rounded-3xl p-5 border-3 border-sky-200 text-center">
-              <div class="text-7xl mb-2 animate-float" aria-hidden="true">${q.visualEmoji}</div>
-              <div class="text-sm font-bold text-slate-600">${q.visualCaption}</div>
-            </div>
-            <div
-              data-drop-zone="true"
-              data-zone-kind="match-blank"
-              data-locked="${locked}"
-              class="drop-zone flex-1 w-full min-h-[116px] rounded-3xl border-4 border-dashed ${wrongZones['match-blank'] ? 'is-wrong' : locked ? 'is-locked' : 'border-sky-300 bg-sky-50/60'} p-5 flex flex-col items-center justify-center text-center"
-            >
-              ${chosenOpt
-                ? `<div class="flex items-center gap-3">
-                     <span class="text-4xl">${chosenOpt.emoji}</span>
-                     <span class="projector-xl text-2xl font-black text-slate-800">${chosenOpt.text}</span>
-                     ${locked ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black">已吸附鎖定</span>' : ''}
-                   </div>`
-                : `<span class="text-slate-500 font-bold text-lg">📥 將下方喻體卡片拖曳到這裡</span>`
-              }
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        `;
-
-        visibleOptions.forEach(opt => {
-          const isPlaced = rec.matchId === opt.id;
-          const isHinted = rec.hintId === opt.id;
-          const payload = JSON.stringify({ kind: 'match', optionId: opt.id, label: opt.text });
-          html += `
-            <div
-              data-drag-payload='${payload.replace(/'/g, '&#39;')}'
-              data-locked="${locked}"
-              class="drag-chip bg-white border-slate-200 hover:border-sky-400 text-slate-800 p-4 flex items-center gap-4 ${isPlaced ? 'is-placed' : ''} ${locked ? 'is-locked' : ''} ${isHinted ? 'is-hinted' : ''}"
-            >
-              <span class="text-4xl shrink-0" aria-hidden="true">${opt.emoji}</span>
-              <span class="projector-xl text-xl sm:text-2xl font-black">${opt.text}</span>
-            </div>
-          `;
-        });
-        html += `</div>`;
-      } else if (q.type === 'build') {
-        const currentBuild = rec.buildSelection || {};
-        const slotMeta = [
-          { key: 'tenor', label: '本體', color: 'sky' },
-          { key: 'connector', label: '喻詞', color: 'amber' },
-          { key: 'vehicle', label: '喻體', color: 'emerald' }
-        ];
-
-        html += `<div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">`;
-        slotMeta.forEach(s => {
-          const val = currentBuild[s.key];
-          const isWrong = Boolean(wrongZones[s.key]);
-          const isHinted = rec.hintSlot === s.key;
-          html += `
-            <div
-              data-drop-zone="true"
-              data-zone-kind="build-${s.key}"
-              data-locked="${locked}"
-              class="drop-zone rounded-2xl p-3 sm:p-4 border-3 border-dashed ${isWrong ? 'is-wrong' : locked ? 'is-locked' : `border-${s.color}-400 bg-${s.color}-50/70`} ${isHinted ? 'is-hinted' : ''} text-center min-h-[104px] flex flex-col justify-center"
-            >
-              <div class="text-xs sm:text-sm font-black text-${s.color}-700 mb-1">${s.label}</div>
-              <div class="projector-xl text-xl sm:text-2xl font-black text-slate-800">
-                ${val || '拖入卡片'}
-              </div>
-            </div>
-          `;
-        });
-        html += `</div>`;
-
-        html += `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">`;
-        slotMeta.forEach(s => {
-          const extra = state.difficulty === 'advanced' ? (q.advancedDistractors[s.key] || []) : [];
-          const pool = [...q.slots[s.key], ...extra];
-          html += `
-            <div class="bg-slate-50 rounded-2xl p-3.5 border-2 border-slate-200">
-              <div class="text-xs font-black text-slate-500 mb-2 text-center">拖曳${s.label}卡</div>
-              <div class="flex flex-wrap justify-center gap-2">
-          `;
-          pool.forEach(word => {
-            const isPlaced = currentBuild[s.key] === word;
-            const payload = JSON.stringify({ kind: 'build', slot: s.key, word });
-            html += `
-              <div
-                data-drag-payload='${payload.replace(/'/g, '&#39;')}'
-                data-locked="${locked}"
-                class="drag-chip px-4 py-2.5 text-lg font-black bg-white border-slate-300 text-slate-800 ${isPlaced ? 'is-placed' : ''} ${locked ? 'is-locked' : ''}"
-              >
-                ${word}
-              </div>
-            `;
-          });
-          html += `</div></div>`;
-        });
-        html += `</div>`;
-      } else if (q.type === 'classify') {
-        const cards = getClassifyCards(q);
-        const buckets = rec.buckets || {};
-        const unplaced = cards.filter(c => !buckets[c.id]);
-
-        html += `
-          <div class="mb-6">
-            <div class="text-xs font-black text-slate-500 mb-2">待分類句子卡片（拖入下方籃子）</div>
-            <div class="flex flex-wrap gap-3 min-h-[64px] p-3 rounded-2xl bg-slate-50 border-2 border-slate-200">
-        `;
-        unplaced.forEach(c => {
-          const isHinted = rec.hintCardId === c.id;
-          const payload = JSON.stringify({ kind: 'classify', cardId: c.id, label: c.text });
-          html += `
-            <div
-              data-drag-payload='${payload.replace(/'/g, '&#39;')}'
-              data-locked="${locked}"
-              class="drag-chip px-4 py-3 bg-white border-indigo-300 text-slate-800 font-black text-base sm:text-lg ${isHinted ? 'is-hinted' : ''}"
-            >
-              ${c.text}
-            </div>
-          `;
-        });
-        if (unplaced.length === 0) {
-          html += `<span class="text-emerald-700 font-bold text-sm py-2">✨ 所有句子都已放入籃子，請按「檢查答案」！</span>`;
-        }
-        html += `</div></div>`;
-
-        const bucketDefs = [
-          { key: 'true', title: '✨ 真比喻句', bg: 'bg-emerald-50/70', border: 'border-emerald-300' },
-          { key: 'false', title: '🚫 不是比喻句', bg: 'bg-rose-50/70', border: 'border-rose-300' }
-        ];
-
-        html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
-        bucketDefs.forEach(b => {
-          const placedCards = cards.filter(c => buckets[c.id] === b.key);
-          const isWrong = Boolean(wrongZones[b.key]);
-          html += `
-            <div
-              data-drop-zone="true"
-              data-zone-kind="bucket-${b.key}"
-              data-locked="${locked}"
-              class="drop-zone rounded-3xl p-4 sm:p-5 border-3 border-dashed ${isWrong ? 'is-wrong' : locked ? 'is-locked' : `${b.border} ${b.bg}`} min-h-[180px]"
-            >
-              <div class="font-black text-lg text-slate-800 mb-3 text-center">${b.title}</div>
-              <div class="space-y-2.5">
-          `;
-          placedCards.forEach(c => {
-            const payload = JSON.stringify({ kind: 'classify', cardId: c.id, label: c.text });
-            html += `
-              <div
-                data-drag-payload='${payload.replace(/'/g, '&#39;')}'
-                data-locked="${locked}"
-                class="drag-chip px-3.5 py-2.5 bg-white border-slate-300 text-slate-800 font-bold text-sm sm:text-base ${locked ? 'is-locked' : ''}"
-              >
-                ${c.text}
-              </div>
-            `;
-          });
-          html += `</div></div>`;
-        });
-        html += `</div>`;
+      if (q.qType === 'meaning') {
+        tag.textContent = "看解釋猜成語";
+        tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-200 text-amber-900 mb-3";
+        qText.textContent = q.meaning;
+        document.getElementById('hint-area').classList.remove('hidden');
+        renderChoiceButtons(q);
+      } else if (q.qType === 'fill') {
+        tag.textContent = "選詞填空";
+        tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-200 text-emerald-900 mb-3";
+        qText.textContent = q.sentence;
+        renderChoiceButtons(q);
+      } else if (q.qType === 'scramble') {
+        tag.textContent = "成語重組拼拼樂";
+        tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-purple-200 text-purple-900 mb-3";
+        qText.textContent = `提示意思：${q.meaning}`;
+        renderScramble(q);
+      } else if (q.qType === 'tf') {
+        tag.textContent = "是非糾錯小能手";
+        tag.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-200 text-rose-900 mb-3";
+        qText.textContent = q.isCorrectExample ? q.example : q.wrongExample;
+        renderTFButtons();
       }
 
-      container.innerHTML = html;
-      attachDragHandlers();
-      renderFeedback();
+      startQuestionTimer(q.qType === 'scramble' ? 25 : 20);
     }
 
-    function renderFeedback() {
-      const q = QUESTIONS[state.currentIndex];
-      const rec = state.answers[q.id];
-      const box = document.getElementById('feedback-box');
+    function showHint() {
+      const q = questions[currentIndex];
+      document.getElementById('hint-btn').classList.add('hidden');
+      const hintText = document.getElementById('hint-text');
+      hintText.textContent = `第一個字是：「${q.idiom[0]}」`;
+      hintText.classList.remove('hidden');
+      playSound('click');
+    }
 
-      if (!rec || typeof rec.isCorrect !== 'boolean') {
-        box.classList.add('hidden');
-        return;
+    function renderChoiceButtons(q) {
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "btn-game option-btn bg-white hover:bg-amber-50 border-2 border-gray-300 text-gray-800 font-black text-xl sm:text-2xl py-4 px-5 rounded-2xl transition";
+        btn.textContent = opt;
+        btn.onclick = () => selectChoiceAnswer(btn, opt);
+        grid.appendChild(btn);
+      });
+      grid.classList.remove('hidden');
+    }
+
+    function selectChoiceAnswer(selectedBtn, selectedOpt) {
+      if (isAnswered) return;
+      isAnswered = true;
+      stopTimer();
+
+      const q = questions[currentIndex];
+      const isCorrect = selectedOpt === q.idiom;
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.idiom) {
+          btn.className = "bg-emerald-500 border-2 border-emerald-700 text-white font-black text-xl sm:text-2xl py-4 px-5 rounded-2xl shadow-md";
+        } else if (btn === selectedBtn && !isCorrect) {
+          btn.className = "shake bg-rose-500 border-2 border-rose-700 text-white font-black text-xl sm:text-2xl py-4 px-5 rounded-2xl shadow-md";
+        } else {
+          btn.className = "bg-gray-100 border-2 border-gray-200 text-gray-400 font-bold text-xl sm:text-2xl py-4 px-5 rounded-2xl";
+        }
+      });
+
+      recordOutcome(isCorrect, q.idiom, `例句：${q.example}`);
+    }
+
+    // 成語重組拼拼樂
+    function renderScramble(q) {
+      scrambleTarget = q.idiom;
+      scramblePicked = [];
+      const chars = shuffleArray(q.idiom.split(''));
+      const pool = document.getElementById('tile-pool');
+      pool.innerHTML = '';
+
+      chars.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `tile-${idx}`;
+        btn.className = "btn-game w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-500 hover:bg-purple-400 border-2 border-purple-700 text-white text-3xl sm:text-4xl font-black";
+        btn.textContent = ch;
+        btn.onclick = () => pickScrambleTile(ch, idx);
+        pool.appendChild(btn);
+      });
+
+      updateScrambleSlots();
+      document.getElementById('scramble-area').classList.remove('hidden');
+    }
+
+    function pickScrambleTile(ch, idx) {
+      if (isAnswered || scramblePicked.length >= 4) return;
+      playSound('click');
+      scramblePicked.push({ ch, idx });
+      const tile = document.getElementById(`tile-${idx}`);
+      tile.disabled = true;
+      tile.classList.add('opacity-25');
+      updateScrambleSlots();
+
+      if (scramblePicked.length === 4) {
+        isAnswered = true;
+        stopTimer();
+        const attempt = scramblePicked.map(p => p.ch).join('');
+        const isCorrect = attempt === scrambleTarget;
+        const q = questions[currentIndex];
+        recordOutcome(isCorrect, q.idiom, `意思：${q.meaning}｜例句：${q.example}`);
       }
+    }
 
-      box.classList.remove('hidden');
-      if (rec.isCorrect) {
-        box.className = 'mt-5 play-card border-4 border-emerald-400 bg-emerald-50 p-5 sm:p-6 shadow-sm animate-pop';
-        const b = q.breakdown;
-        box.innerHTML = `
-          <div class="flex flex-col gap-3">
-            <div class="flex items-center gap-2.5 text-emerald-800 font-black text-xl sm:text-2xl">
-              <span>🎉</span>
-              <span>太棒了！拖放正確並已吸附鎖定！</span>
-            </div>
-            <p class="text-slate-700 text-base sm:text-lg">${q.explanation}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-2">
-              <span class="text-sm font-bold text-slate-500 mr-1">結構拆解：</span>
-              ${b.prefix ? `<span class="px-2.5 py-1 rounded-lg bg-white text-slate-600 border border-slate-200 font-bold">${b.prefix}</span>` : ''}
-              <span class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 border border-sky-300 font-black">本體：${b.tenor}</span>
-              <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-black">喻詞：${b.connector}</span>
-              <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-black">喻體：${b.vehicle}</span>
-            </div>
-          </div>
-        `;
+    function undoScramble() {
+      if (isAnswered || scramblePicked.length === 0) return;
+      const last = scramblePicked.pop();
+      const tile = document.getElementById(`tile-${last.idx}`);
+      if (tile) {
+        tile.disabled = false;
+        tile.classList.remove('opacity-25');
+      }
+      updateScrambleSlots();
+      playSound('click');
+    }
+
+    function clearScramble() {
+      if (isAnswered) return;
+      while (scramblePicked.length > 0) undoScramble();
+    }
+
+    function updateScrambleSlots() {
+      const slots = document.getElementById('answer-slots').children;
+      for (let i = 0; i < 4; i++) {
+        slots[i].textContent = scramblePicked[i] ? scramblePicked[i].ch : '';
+      }
+    }
+
+    // 是非糾錯小能手
+    function renderTFButtons() {
+      const tBtn = document.getElementById('tf-true-btn');
+      const fBtn = document.getElementById('tf-false-btn');
+      tBtn.disabled = false;
+      fBtn.disabled = false;
+      tBtn.className = "btn-game bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-500 text-emerald-900 font-black text-xl sm:text-2xl py-5 rounded-2xl";
+      fBtn.className = "btn-game bg-rose-100 hover:bg-rose-200 border-2 border-rose-500 text-rose-900 font-black text-xl sm:text-2xl py-5 rounded-2xl";
+      document.getElementById('tf-area').classList.remove('hidden');
+    }
+
+    function selectTF(userSaysTrue) {
+      if (isAnswered) return;
+      isAnswered = true;
+      stopTimer();
+
+      const q = questions[currentIndex];
+      const isCorrect = (userSaysTrue === q.isCorrectExample);
+      document.getElementById('tf-true-btn').disabled = true;
+      document.getElementById('tf-false-btn').disabled = true;
+
+      const explanation = q.isCorrectExample
+        ? `這句話使用正確！「${q.idiom}」的意思是：${q.meaning}`
+        : `這句話用錯了！${q.wrongReason}`;
+
+      recordOutcome(isCorrect, q.isCorrectExample ? '用得正確 ⭕' : '用錯了 ❌', explanation);
+    }
+
+    function recordOutcome(isCorrect, correctLabel, descText) {
+      if (isCorrect) {
+        correctCount++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+        score += 10 + (streak >= 3 ? 5 : 0);
+        playSound('correct');
+        showFeedback(true, streak >= 3 ? `答對了！連勝加成 +5 分！` : '答對了！好厲害！', descText);
       } else {
-        box.className = 'mt-5 play-card border-4 border-rose-300 bg-rose-50 p-5 sm:p-6 shadow-sm animate-pop';
-        let gentleHint = '卡片抖動回彈了！可以按「清除重拖」或「提示亮燈」再試一次。';
-        if (q.type === 'match') {
-          const picked = q.options.find(o => o.id === rec.matchId);
-          if (picked && picked.hint) gentleHint = picked.hint;
-        } else if (q.type === 'classify') {
-          gentleHint = '小提示：先問自己「有沒有把 A 當作 B 來描寫？」而不是猜測或同類比較。';
-        } else if (q.type === 'build') {
-          gentleHint = '小提示：檢查【本體】、【喻詞】、【喻體】三張卡片是否都符合同一幅畫面！';
-        }
-
-        box.innerHTML = `
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center gap-2.5 text-rose-800 font-black text-xl">
-              <span>💡</span>
-              <span>差一點點，我們再拖放一次！</span>
-            </div>
-            <p class="text-slate-700 text-base sm:text-lg">${gentleHint}</p>
-          </div>
-        `;
+        streak = 0;
+        playSound('wrong');
+        showFeedback(false, `答錯囉！正確答案：${correctLabel}`, descText);
       }
+      updateScoreUI();
+      revealNextButton();
     }
 
-    function prevQuestion() {
-      if (state.currentIndex > 0) {
-        playTone('click');
-        state.currentIndex -= 1;
-        renderQuestion();
+    function showFeedback(isCorrect, title, desc) {
+      const box = document.getElementById('feedback-box');
+      const icon = document.getElementById('feedback-icon');
+      document.getElementById('feedback-title').textContent = title;
+      document.getElementById('feedback-desc').textContent = desc;
+      if (isCorrect) {
+        box.className = "rounded-2xl p-4 border-2 mb-4 pop-in bg-emerald-50 border-emerald-400 text-emerald-900";
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+      } else {
+        box.className = "rounded-2xl p-4 border-2 mb-4 pop-in bg-rose-50 border-rose-300 text-rose-900";
+        icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-500"></i>';
       }
+      box.classList.remove('hidden');
+    }
+
+    function revealNextButton() {
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.innerHTML = currentIndex === questions.length - 1
+        ? '查看成績 <i class="fa-solid fa-trophy ml-1"></i>'
+        : '下一題 <i class="fa-solid fa-arrow-right ml-1"></i>';
+      nextBtn.classList.remove('hidden');
     }
 
     function nextQuestion() {
-      playTone('click');
-      if (state.currentIndex < QUESTIONS.length - 1) {
-        state.currentIndex += 1;
+      playSound('click');
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
         renderQuestion();
       } else {
-        const cert = document.getElementById('certificate-modal');
-        if (cert) {
-          cert.classList.remove('hidden');
-          cert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showResult(false);
+      }
+    }
+
+    // =========================================================================
+    // 6. 成語配對消消樂（6 組共 12 張卡片）
+    // =========================================================================
+    function startMatchGame() {
+      hideAllScreens();
+      document.getElementById('match-screen').classList.remove('hidden');
+      matchSelected = [];
+      matchedPairs = 0;
+      matchMoves = 0;
+      matchLock = false;
+      score = 0;
+      updateScoreUI();
+      document.getElementById('match-count').textContent = '0';
+      document.getElementById('match-moves').textContent = '0';
+
+      const picked = shuffleArray(idiomsData).slice(0, 6);
+      const cards = [];
+      picked.forEach((item, idx) => {
+        cards.push({ pairId: idx, type: 'idiom', text: item.idiom, emoji: item.emoji });
+        cards.push({ pairId: idx, type: 'meaning', text: item.meaning, emoji: '' });
+      });
+
+      const grid = document.getElementById('match-grid');
+      grid.innerHTML = '';
+      shuffleArray(cards).forEach((card) => {
+        const el = document.createElement('button');
+        el.dataset.pairId = card.pairId;
+        el.dataset.type = card.type;
+        el.className = card.type === 'idiom'
+          ? "match-card btn-game bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 rounded-2xl p-4 min-h-[110px] flex flex-col items-center justify-center text-center"
+          : "match-card btn-game bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 rounded-2xl p-3 min-h-[110px] flex items-center justify-center text-center";
+        
+        if (card.type === 'idiom') {
+          el.innerHTML = `<span class="text-2xl mb-1">${card.emoji}</span><span class="text-xl sm:text-2xl font-black text-amber-950">${card.text}</span>`;
         } else {
-          launchConfetti();
-          showToast('恭喜完成全部 20 關比喻句挑戰！');
+          el.innerHTML = `<span class="text-xs sm:text-sm font-bold text-sky-950 leading-snug">${card.text}</span>`;
+        }
+
+        el.onclick = () => clickMatchCard(el);
+        grid.appendChild(el);
+      });
+    }
+
+    function clickMatchCard(el) {
+      if (matchLock || el.classList.contains('matched') || matchSelected.includes(el)) return;
+      playSound('click');
+      el.classList.add('ring-4', 'ring-emerald-500', 'scale-105');
+      matchSelected.push(el);
+
+      if (matchSelected.length === 2) {
+        matchMoves++;
+        document.getElementById('match-moves').textContent = matchMoves;
+        const [c1, c2] = matchSelected;
+        const isPair = (c1.dataset.pairId === c2.dataset.pairId) && (c1.dataset.type !== c2.dataset.type);
+
+        if (isPair) {
+          playSound('match');
+          matchedPairs++;
+          score += 20;
+          updateScoreUI();
+          document.getElementById('match-count').textContent = matchedPairs;
+          c1.classList.remove('ring-4', 'ring-emerald-500', 'scale-105');
+          c2.classList.remove('ring-4', 'ring-emerald-500', 'scale-105');
+          c1.classList.add('matched', 'bg-emerald-200', 'border-emerald-500');
+          c2.classList.add('matched', 'bg-emerald-200', 'border-emerald-500');
+          matchSelected = [];
+
+          if (matchedPairs === 6) {
+            setTimeout(() => showResult(true), 550);
+          }
+        } else {
+          matchLock = true;
+          playSound('wrong');
+          c1.classList.add('shake');
+          c2.classList.add('shake');
+          setTimeout(() => {
+            [c1, c2].forEach(c => c.classList.remove('ring-4', 'ring-emerald-500', 'scale-105', 'shake'));
+            matchSelected = [];
+            matchLock = false;
+          }, 550);
         }
       }
     }
 
-    // 初始化
-    renderQuestion();
+    // =========================================================================
+    // 7. 結算畫面與星級評分
+    // =========================================================================
+    function showResult(isMatchMode) {
+      playSound('win');
+      hideAllScreens();
+      document.getElementById('timer-badge').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = score;
+      let stars = 1;
+
+      if (isMatchMode) {
+        document.getElementById('final-metric-label').textContent = "配對完成";
+        document.getElementById('final-correct').textContent = "6 / 6";
+        document.getElementById('final-extra-label').textContent = "總步數";
+        document.getElementById('final-streak').textContent = matchMoves;
+        stars = matchMoves <= 8 ? 3 : matchMoves <= 12 ? 2 : 1;
+        document.getElementById('result-title').textContent = '配對成功！太厲害了！';
+        document.getElementById('result-subtitle').textContent = `你只用了 ${matchMoves} 步就消除全部 6 組卡片！`;
+      } else {
+        document.getElementById('final-metric-label').textContent = "答對題數";
+        document.getElementById('final-correct').textContent = `${correctCount}/${questions.length}`;
+        document.getElementById('final-extra-label').textContent = "最高連勝";
+        document.getElementById('final-streak').textContent = maxStreak;
+        const ratio = correctCount / questions.length;
+        stars = ratio >= 0.85 ? 3 : ratio >= 0.55 ? 2 : 1;
+        document.getElementById('result-title').textContent =
+          ratio === 1 ? '滿分！你是超級成語王！' :
+          ratio >= 0.75 ? '太棒了！表現非常優秀！' :
+          ratio >= 0.5 ? '做得不錯！繼續加油！' : '別灰心，再試一次吧！';
+        document.getElementById('result-subtitle').textContent = '多試試其他遊戲模式，你會越玩越熟練！';
+      }
+
+      document.getElementById('result-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      if (stars === 3) launchConfetti();
+    }
   </script>
 </body>
 </html>
